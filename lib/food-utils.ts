@@ -20,6 +20,7 @@ export function serializeFood(doc: unknown): FoodType {
     nutritionPer100g: d["nutritionPer100g"] as FoodType["nutritionPer100g"],
     defaultServing: d["defaultServing"] as number,
     servingOptions: d["servingOptions"] as FoodType["servingOptions"],
+    measurement: d["measurement"] as FoodType["measurement"],
     image: d["image"] as string | undefined,
     categoryColor: d["categoryColor"] as string | undefined,
     trackCost: (d["trackCost"] as boolean | undefined) ?? true,

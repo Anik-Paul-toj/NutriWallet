@@ -6,7 +6,7 @@
  */
 
 import mongoose, { type Document, type Model, Schema } from "mongoose";
-import type { NutritionPer100g, FoodCategory, FoodUnit, ServingOption } from "@/types/food";
+import type { NutritionPer100g, FoodCategory, FoodUnit, ServingOption, FoodMeasurement } from "@/types/food";
 
 // ─── Document interface ───────────────────────────────────────────────────────
 
@@ -20,6 +20,7 @@ export interface IFood extends Document {
   nutritionPer100g: NutritionPer100g;
   defaultServing: number;
   servingOptions?: ServingOption[];
+  measurement?: FoodMeasurement;
   image?: string;
   categoryColor?: string;
   trackCost: boolean;
@@ -47,6 +48,16 @@ const servingOptionSchema = new Schema<ServingOption>(
   {
     label: { type: String, required: true, trim: true },
     grams: { type: Number, required: true, min: 0 },
+  },
+  { _id: false },
+);
+
+const measurementSchema = new Schema<FoodMeasurement>(
+  {
+    type: { type: String, required: true },
+    averageWeight: { type: Number },
+    displayUnit: { type: String },
+    portionOptions: { type: Schema.Types.Mixed },
   },
   { _id: false },
 );
@@ -110,6 +121,10 @@ const foodSchema = new Schema<IFood>(
     },
     servingOptions: {
       type: [servingOptionSchema],
+      default: undefined,
+    },
+    measurement: {
+      type: measurementSchema,
       default: undefined,
     },
     image: {

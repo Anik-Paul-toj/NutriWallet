@@ -3,7 +3,7 @@
  *
  * Production-Ready NutriWallet Food Database Seeder.
  * Reads all JSON files in scripts/data/, validates objects, avoids duplicates,
- * and performs fast bulk insertions into MongoDB Atlas.
+ * and updates/inserts measurement metadata into MongoDB Atlas.
  *
  * Usage: npm run seed
  */
@@ -206,6 +206,12 @@ async function seed() {
         },
         defaultServing: Number(defaultServing),
         servingOptions,
+        measurement: measurement || {
+          type: unit === "g" ? "grams" : unit,
+          averageWeight: Number(defaultServing),
+          displayUnit: typeof measurement === "object" ? measurement.displayUnit : item.displayUnit,
+          portionOptions: measurement?.portionOptions,
+        },
         image: item.image || undefined,
         categoryColor: item.categoryColor || undefined,
         trackCost,
@@ -226,28 +232,23 @@ async function seed() {
     }
   }
 
-  // Connect to DB and check existing foods
+  // Connect to DB and bulk upsert foods with measurement object
   try {
     const mongoUri = MONGODB_URI!;
     await mongoose.connect(mongoUri);
 
-    const validNames = validDocList.map((d) => d.name);
-    const existingDocs = await Food.find({ name: { $in: validNames } }, { name: 1 }).lean();
-    const existingNameSet = new Set(existingDocs.map((d) => d.name.toLowerCase()));
+    const bulkOps = validDocList.map((doc) => ({
+      updateOne: {
+        filter: { name: doc.name, isCustom: false },
+        update: { $set: doc },
+        upsert: true,
+      },
+    }));
 
-    const foodsToInsert: any[] = [];
-
-    for (const foodDoc of validDocList) {
-      if (existingNameSet.has(foodDoc.name.toLowerCase())) {
-        skippedCount++;
-      } else {
-        foodsToInsert.push(foodDoc);
-      }
-    }
-
-    if (foodsToInsert.length > 0) {
-      await Food.insertMany(foodsToInsert, { ordered: false });
-      insertedCount = foodsToInsert.length;
+    if (bulkOps.length > 0) {
+      const res = await Food.bulkWrite(bulkOps);
+      insertedCount = res.upsertedCount;
+      skippedCount = res.modifiedCount + res.matchedCount - res.upsertedCount;
     }
 
     await mongoose.connection.close();

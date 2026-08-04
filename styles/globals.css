@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 240 31% 7%;
+  --foreground: 0 0% 97%;
+  --card: 240 23% 12%;
+  --card-foreground: 0 0% 97%;
+  --muted: 240 18% 16%;
+  --muted-foreground: 240 8% 68%;
+  --border: 0 0% 100% / 0.1;
+  --ring: 255 80% 67%;
+  --primary: 255 85% 68%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 230 37% 18%;
+  --secondary-foreground: 0 0% 97%;
+  --accent: 195 100% 66%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 351 100% 68%;
+  --destructive-foreground: 0 0% 100%;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+}
+
+.light {
+  --background: 240 33% 98%;
+  --foreground: 232 29% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 232 29% 11%;
+  --muted: 236 29% 95%;
+  --muted-foreground: 240 7% 42%;
+  --border: 240 9% 88%;
+  --ring: 255 85% 58%;
+  --primary: 255 85% 56%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 17% 96%;
+  --secondary-foreground: 232 29% 11%;
+  --accent: 195 92% 48%;
+  --accent-foreground: 232 29% 11%;
+  --destructive: 351 86% 58%;
+  --destructive-foreground: 0 0% 100%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+  background: hsl(var(--background));
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: hsl(var(--foreground));
+  background:
+    radial-gradient(circle at top left, rgba(124, 92, 255, 0.2), transparent 30%),
+    radial-gradient(circle at top right, rgba(104, 215, 255, 0.14), transparent 22%),
+    radial-gradient(circle at bottom left, rgba(97, 242, 194, 0.08), transparent 24%),
+    hsl(var(--background));
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.35);
+  color: white;
+}
+
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.glass-outline {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+}
+
+.premium-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ── Input: themed styles ─────────────────────────────────────────────────────
+   Handles text visibility in both dark and light modes.
+   ──────────────────────────────────────────────────────────────────────────── */
+.nw-input {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.nw-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.nw-input:focus {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Light theme overrides */
+.light .nw-input {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: hsl(var(--foreground));
+}
+
+.light .nw-input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+.light .nw-input:focus {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+/* ── Browser autofill override ───────────────────────────────────────────────
+   Chrome/Safari replace bg + text color on autofilled inputs.
+   The only reliable cross-browser fix is the box-shadow inset trick.
+   ──────────────────────────────────────────────────────────────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  /* Paint over Chrome's yellow/white autofill background */
+  -webkit-box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.07) inset !important;
+  box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.07) inset !important;
+  /* Keep text white */
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.95) !important;
+  caret-color: white;
+  /* Smooth the transition so it doesn't flash */
+  transition: background-color 99999s ease-in-out 0s;
+}
+
+.text-balance {
+  text-wrap: balance;
+}

@@ -38,13 +38,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     };
     const dailyBudget = userDoc.dailyBudget ?? 200;
 
-    // Determine date range boundaries
+    // Determine date range boundaries using midnight UTC/local
     const today = new Date();
-    let endDate = new Date(today);
-    let startDate = new Date(today);
+    let endDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    let startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
     if (filter === "today") {
-      startDate = new Date(today);
+      startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     } else if (filter === "7d") {
       startDate.setDate(today.getDate() - 6);
     } else if (filter === "15d") {
@@ -52,8 +52,10 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     } else if (filter === "30d") {
       startDate.setDate(today.getDate() - 29);
     } else if (filter === "custom" && startDateParam && endDateParam) {
-      startDate = new Date(startDateParam);
-      endDate = new Date(endDateParam);
+      const [sY, sM, sD] = startDateParam.split("-").map(Number);
+      const [eY, eM, eD] = endDateParam.split("-").map(Number);
+      startDate = new Date(sY, sM - 1, sD);
+      endDate = new Date(eY, eM - 1, eD);
     } else {
       startDate.setDate(today.getDate() - 6);
     }
@@ -142,8 +144,10 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       mealsCount: number;
     }> = [];
 
-    const curr = new Date(startDate);
-    while (curr <= endDate) {
+    const curr = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    const targetEnd = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+
+    while (curr <= targetEnd) {
       const dStr = formatDate(curr);
       const dayMeals = mealsByDate.get(dStr) ?? [];
       const summary = buildDailySummary(dayMeals, goals, dailyBudget, dStr);
@@ -153,10 +157,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       const carbsComp    = summary.carbsProgress;
       const fatComp      = summary.fatProgress;
       const fiberComp    = summary.fiberProgress;
-      const waterComp    = 0;
 
-      // Calculate Scores
-      const nutritionScore = Math.min(
+      // Nutrition score is 0 if no meals logged
+      const nutritionScore = dayMeals.length === 0 ? 0 : Math.min(
         100,
         Math.round(
           (Math.min(100, caloriesComp) +
@@ -169,10 +172,16 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       );
 
       const overspendRatio = dailyBudget > 0 ? (summary.totalCost - dailyBudget) / dailyBudget : 0;
-      const budgetScore = overspendRatio <= 0 ? 100 : Math.max(0, Math.round(100 - overspendRatio * 100));
+      const budgetScore = dayMeals.length === 0 ? 100 : overspendRatio <= 0 ? 100 : Math.max(0, Math.round(100 - overspendRatio * 100));
 
-      const overallScore = Math.round(nutritionScore * 0.6 + budgetScore * 0.4);
-      const isPerfect = overallScore >= 80;
+      const overallScore = dayMeals.length === 0 ? 0 : Math.round(nutritionScore * 0.6 + budgetScore * 0.4);
+
+      // A day is ONLY perfect if meals were logged, calorie goal >= 80%, protein goal >= 70%, and budget not exceeded
+      const isPerfect =
+        dayMeals.length > 0 &&
+        caloriesComp >= 80 &&
+        proteinComp >= 70 &&
+        summary.totalCost <= dailyBudget;
 
       daysList.push({
         date: dStr,
@@ -187,7 +196,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         carbsCompletion: carbsComp,
         fatCompletion: fatComp,
         fiberCompletion: fiberComp,
-        waterCompletion: waterComp,
+        waterCompletion: 0,
         budgetCompletion: budgetScore,
         nutritionScore,
         budgetScore,
@@ -242,7 +251,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     let tempStreak = 0;
 
     for (let i = daysList.length - 1; i >= 0; i--) {
-      if (daysList[i].overallScore >= 70) {
+      if (daysList[i].isPerfect || (daysList[i].mealsCount > 0 && daysList[i].caloriesCompletion >= 70)) {
         currentStreak++;
       } else {
         break;
@@ -250,7 +259,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     for (const day of daysList) {
-      if (day.overallScore >= 70) {
+      if (day.isPerfect || (day.mealsCount > 0 && day.caloriesCompletion >= 70)) {
         tempStreak++;
         if (tempStreak > longestStreak) longestStreak = tempStreak;
       } else {
@@ -259,9 +268,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     // Heatmap (Last 90 days)
-    const heatmapStart = new Date(today);
+    const heatmapStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     heatmapStart.setDate(today.getDate() - 89);
-    const heatmapEnd = new Date(today);
+    const heatmapEnd = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
     const heatmapMeals = await Meal.find({
       userId: session.userId,

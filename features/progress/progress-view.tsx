@@ -155,17 +155,48 @@ export function ProgressView() {
 
           {/* ── Nutrient & Budget Completion Percentage Grid ── */}
           <section className="space-y-3">
-            <div className="text-xs uppercase tracking-[0.3em] text-white/50">
-              Macro &amp; Budget Completion Percentages
+            <div className="flex items-center justify-between text-xs uppercase tracking-[0.3em] text-white/50">
+              <span>Macro &amp; Budget Completion ({s?.periodDays ?? 1}-Day Period)</span>
+              <span className="text-white/40">Total Consumed / {s?.periodDays ?? 1}-Day Target</span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
               {[
-                { label: "Calories", val: s?.overallCaloriesCompletion ?? 0, tone: "violet" as const, unit: `${s?.avgCalories ?? 0} / ${dailyGoals.calories} kcal` },
-                { label: "Protein", val: s?.overallProteinCompletion ?? 0, tone: "mint" as const, unit: `${s?.avgProtein ?? 0}g / ${dailyGoals.protein}g` },
-                { label: "Carbs", val: s?.overallCarbsCompletion ?? 0, tone: "cyan" as const, unit: `${s?.avgCarbs ?? 0}g / ${dailyGoals.carbs}g` },
-                { label: "Fat", val: s?.overallFatCompletion ?? 0, tone: "amber" as const, unit: `${s?.avgFat ?? 0}g / ${dailyGoals.fat}g` },
-                { label: "Fiber", val: s?.overallFiberCompletion ?? 0, tone: "violet" as const, unit: `${s?.avgFiber ?? 0}g / ${dailyGoals.fiber}g` },
-                { label: "Budget", val: s?.overallBudgetCompletion ?? 0, tone: "amber" as const, unit: `₹${s?.avgSpending ?? 0} / ₹${dailyBudget}` },
+                {
+                  label: "Calories",
+                  val: s?.overallCaloriesCompletion ?? 0,
+                  tone: "violet" as const,
+                  unit: `${s?.totalCalories ?? 0} / ${s?.periodCaloriesGoal ?? dailyGoals.calories} kcal`,
+                },
+                {
+                  label: "Protein",
+                  val: s?.overallProteinCompletion ?? 0,
+                  tone: "mint" as const,
+                  unit: `${s?.totalProtein ?? 0}g / ${s?.periodProteinGoal ?? dailyGoals.protein}g`,
+                },
+                {
+                  label: "Carbs",
+                  val: s?.overallCarbsCompletion ?? 0,
+                  tone: "cyan" as const,
+                  unit: `${s?.totalCarbs ?? 0}g / ${s?.periodCarbsGoal ?? dailyGoals.carbs}g`,
+                },
+                {
+                  label: "Fat",
+                  val: s?.overallFatCompletion ?? 0,
+                  tone: "amber" as const,
+                  unit: `${s?.totalFat ?? 0}g / ${s?.periodFatGoal ?? dailyGoals.fat}g`,
+                },
+                {
+                  label: "Fiber",
+                  val: s?.overallFiberCompletion ?? 0,
+                  tone: "violet" as const,
+                  unit: `${s?.totalFiber ?? 0}g / ${s?.periodFiberGoal ?? dailyGoals.fiber}g`,
+                },
+                {
+                  label: "Budget",
+                  val: s?.overallBudgetCompletion ?? 0,
+                  tone: "amber" as const,
+                  unit: `₹${s?.totalCost ?? 0} / ₹${s?.periodBudgetGoal ?? dailyBudget}`,
+                },
               ].map((item) => (
                 <GlassCard key={item.label} className="space-y-3 p-4">
                   <div className="text-xs font-semibold text-white/70">{item.label}</div>
@@ -173,7 +204,9 @@ export function ProgressView() {
                     {item.val}%
                   </div>
                   <ProgressBar value={item.val} max={100} tone={item.tone} />
-                  <div className="text-[10px] text-white/45 truncate">{item.unit}</div>
+                  <div className="text-[10px] text-white/50 truncate" title={item.unit}>
+                    {item.unit}
+                  </div>
                 </GlassCard>
               ))}
             </div>

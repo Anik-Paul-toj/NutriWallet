@@ -20,6 +20,19 @@ export interface ProgressData {
   startDate: string;
   endDate: string;
   summary: {
+    periodDays: number;
+    totalCalories: number;
+    totalProtein: number;
+    totalCarbs: number;
+    totalFat: number;
+    totalFiber: number;
+    totalCost: number;
+    periodCaloriesGoal: number;
+    periodProteinGoal: number;
+    periodCarbsGoal: number;
+    periodFatGoal: number;
+    periodFiberGoal: number;
+    periodBudgetGoal: number;
     avgCalories: number;
     avgProtein: number;
     avgCarbs: number;
@@ -104,6 +117,19 @@ export function useProgress(
         startDate: today,
         endDate: today,
         summary: {
+          periodDays: 1,
+          totalCalories: summary.totalCalories,
+          totalProtein: summary.totalProtein,
+          totalCarbs: summary.totalCarbs,
+          totalFat: summary.totalFat,
+          totalFiber: summary.totalFiber,
+          totalCost: summary.totalCost,
+          periodCaloriesGoal: goals.calories,
+          periodProteinGoal: goals.protein,
+          periodCarbsGoal: goals.carbs,
+          periodFatGoal: goals.fat,
+          periodFiberGoal: goals.fiber,
+          periodBudgetGoal: budget,
           avgCalories: summary.totalCalories,
           avgProtein: summary.totalProtein,
           avgCarbs: summary.totalCarbs,

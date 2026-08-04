@@ -153,7 +153,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       const carbsComp    = summary.carbsProgress;
       const fatComp      = summary.fatProgress;
       const fiberComp    = summary.fiberProgress;
-      const waterComp    = 0; // water tracking ready
+      const waterComp    = 0;
 
       // Calculate Scores
       const nutritionScore = Math.min(
@@ -199,36 +199,44 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       curr.setDate(curr.getDate() + 1);
     }
 
-    // Calculate Summary Aggregates
-    const activeDaysCount = daysList.length || 1;
-    const totalCalories = daysList.reduce((acc, d) => acc + d.calories, 0);
-    const totalProtein  = daysList.reduce((acc, d) => acc + d.protein, 0);
-    const totalCarbs    = daysList.reduce((acc, d) => acc + d.carbs, 0);
-    const totalFat      = daysList.reduce((acc, d) => acc + d.fat, 0);
-    const totalFiber    = daysList.reduce((acc, d) => acc + d.fiber, 0);
-    const totalCost     = daysList.reduce((acc, d) => acc + d.cost, 0);
+    // Period Totals and Multi-day Goals
+    const periodDays = daysList.length || 1;
 
-    const avgCalories = Math.round(totalCalories / activeDaysCount);
-    const avgProtein  = Math.round((totalProtein / activeDaysCount) * 10) / 10;
-    const avgCarbs    = Math.round((totalCarbs / activeDaysCount) * 10) / 10;
-    const avgFat      = Math.round((totalFat / activeDaysCount) * 10) / 10;
-    const avgFiber    = Math.round((totalFiber / activeDaysCount) * 10) / 10;
-    const avgSpending = Math.round((totalCost / activeDaysCount) * 100) / 100;
+    const totalCalories = Math.round(daysList.reduce((acc, d) => acc + d.calories, 0));
+    const totalProtein  = Math.round(daysList.reduce((acc, d) => acc + d.protein, 0) * 10) / 10;
+    const totalCarbs    = Math.round(daysList.reduce((acc, d) => acc + d.carbs, 0) * 10) / 10;
+    const totalFat      = Math.round(daysList.reduce((acc, d) => acc + d.fat, 0) * 10) / 10;
+    const totalFiber    = Math.round(daysList.reduce((acc, d) => acc + d.fiber, 0) * 10) / 10;
+    const totalCost     = Math.round(daysList.reduce((acc, d) => acc + d.cost, 0) * 100) / 100;
 
-    const overallCaloriesCompletion = Math.min(100, Math.round((avgCalories / goals.calories) * 100));
-    const overallProteinCompletion  = Math.min(100, Math.round((avgProtein / goals.protein) * 100));
-    const overallCarbsCompletion    = Math.min(100, Math.round((avgCarbs / goals.carbs) * 100));
-    const overallFatCompletion      = Math.min(100, Math.round((avgFat / goals.fat) * 100));
-    const overallFiberCompletion    = Math.min(100, Math.round((avgFiber / goals.fiber) * 100));
-    const overallBudgetCompletion   = Math.min(100, Math.round((avgSpending / (dailyBudget || 1)) * 100));
+    const periodCaloriesGoal = Math.round(goals.calories * periodDays);
+    const periodProteinGoal  = Math.round(goals.protein * periodDays);
+    const periodCarbsGoal    = Math.round(goals.carbs * periodDays);
+    const periodFatGoal      = Math.round(goals.fat * periodDays);
+    const periodFiberGoal    = Math.round(goals.fiber * periodDays);
+    const periodBudgetGoal   = Math.round(dailyBudget * periodDays * 100) / 100;
 
-    const avgNutritionScore = Math.round(daysList.reduce((acc, d) => acc + d.nutritionScore, 0) / activeDaysCount);
-    const avgBudgetScore    = Math.round(daysList.reduce((acc, d) => acc + d.budgetScore, 0) / activeDaysCount);
-    const avgOverallScore   = Math.round(daysList.reduce((acc, d) => acc + d.overallScore, 0) / activeDaysCount);
+    const avgCalories = Math.round(totalCalories / periodDays);
+    const avgProtein  = Math.round((totalProtein / periodDays) * 10) / 10;
+    const avgCarbs    = Math.round((totalCarbs / periodDays) * 10) / 10;
+    const avgFat      = Math.round((totalFat / periodDays) * 10) / 10;
+    const avgFiber    = Math.round((totalFiber / periodDays) * 10) / 10;
+    const avgSpending = Math.round((totalCost / periodDays) * 100) / 100;
+
+    const overallCaloriesCompletion = Math.min(100, Math.round((totalCalories / (periodCaloriesGoal || 1)) * 100));
+    const overallProteinCompletion  = Math.min(100, Math.round((totalProtein / (periodProteinGoal || 1)) * 100));
+    const overallCarbsCompletion    = Math.min(100, Math.round((totalCarbs / (periodCarbsGoal || 1)) * 100));
+    const overallFatCompletion      = Math.min(100, Math.round((totalFat / (periodFatGoal || 1)) * 100));
+    const overallFiberCompletion    = Math.min(100, Math.round((totalFiber / (periodFiberGoal || 1)) * 100));
+    const overallBudgetCompletion   = Math.min(100, Math.round((totalCost / (periodBudgetGoal || 1)) * 100));
+
+    const avgNutritionScore = Math.round(daysList.reduce((acc, d) => acc + d.nutritionScore, 0) / periodDays);
+    const avgBudgetScore    = Math.round(daysList.reduce((acc, d) => acc + d.budgetScore, 0) / periodDays);
+    const avgOverallScore   = Math.round(daysList.reduce((acc, d) => acc + d.overallScore, 0) / periodDays);
 
     const perfectDaysCount  = daysList.filter((d) => d.isPerfect).length;
 
-    // Calculate Streaks across historical logs
+    // Calculate Streaks
     let currentStreak = 0;
     let longestStreak = 0;
     let tempStreak = 0;
@@ -250,7 +258,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       }
     }
 
-    // GitHub-style Heatmap generation (Last 90 days)
+    // Heatmap (Last 90 days)
     const heatmapStart = new Date(today);
     heatmapStart.setDate(today.getDate() - 89);
     const heatmapEnd = new Date(today);
@@ -286,6 +294,19 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       startDate: startStr,
       endDate: endStr,
       summary: {
+        periodDays,
+        totalCalories,
+        totalProtein,
+        totalCarbs,
+        totalFat,
+        totalFiber,
+        totalCost,
+        periodCaloriesGoal,
+        periodProteinGoal,
+        periodCarbsGoal,
+        periodFatGoal,
+        periodFiberGoal,
+        periodBudgetGoal,
         avgCalories,
         avgProtein,
         avgCarbs,
@@ -304,7 +325,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         perfectDaysCount,
         currentStreak,
         longestStreak,
-        activeDaysCount,
+        activeDaysCount: periodDays,
       },
       dailyCards: daysList.reverse(),
       heatmap,

@@ -1,0 +1,232 @@
+[
+  {
+    "name": "Water",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [250,500,750,1000,1500]
+    },
+    "defaultServing": 500,
+    "emoji": "💧",
+    "image": "/foods/water.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": false,
+    "isCustom": false
+  },
+  {
+    "name": "Black Coffee",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 2,
+      "protein": 0.3,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [100,150,200,250]
+    },
+    "defaultServing": 200,
+    "emoji": "☕",
+    "image": "/foods/black-coffee.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Coffee with Milk",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 35,
+      "protein": 1.5,
+      "carbs": 4.8,
+      "fat": 1.2,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [100,150,200,250]
+    },
+    "defaultServing": 200,
+    "emoji": "☕",
+    "image": "/foods/milk-coffee.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Green Tea",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 1,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [150,200,250]
+    },
+    "defaultServing": 200,
+    "emoji": "🍵",
+    "image": "/foods/green-tea.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Tea with Milk",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 30,
+      "protein": 1.2,
+      "carbs": 4.5,
+      "fat": 1,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [100,150,200,250]
+    },
+    "defaultServing": 200,
+    "emoji": "🫖",
+    "image": "/foods/milk-tea.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Coconut Water",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 19,
+      "protein": 0.7,
+      "carbs": 3.7,
+      "fat": 0.2,
+      "fiber": 1.1
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [200,250,300,500]
+    },
+    "defaultServing": 250,
+    "emoji": "🥥",
+    "image": "/foods/coconut-water.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Lemon Water",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 5,
+      "protein": 0,
+      "carbs": 1.5,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [200,250,500]
+    },
+    "defaultServing": 250,
+    "emoji": "🍋",
+    "image": "/foods/lemon-water.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Buttermilk",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 40,
+      "protein": 3.3,
+      "carbs": 4.8,
+      "fat": 1,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [200,250,500]
+    },
+    "defaultServing": 250,
+    "emoji": "🥛",
+    "image": "/foods/buttermilk.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Fresh Orange Juice",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 45,
+      "protein": 0.7,
+      "carbs": 10.4,
+      "fat": 0.2,
+      "fiber": 0.2
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [150,200,250]
+    },
+    "defaultServing": 200,
+    "emoji": "🍊",
+    "image": "/foods/orange-juice.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Sugarcane Juice",
+    "category": "Beverages",
+    "nutritionPer100": {
+      "calories": 70,
+      "protein": 0.2,
+      "carbs": 17,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [200,250,300]
+    },
+    "defaultServing": 250,
+    "emoji": "🥤",
+    "image": "/foods/sugarcane-juice.png",
+    "categoryColor": "#06B6D4",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

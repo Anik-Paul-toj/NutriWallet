@@ -1,0 +1,54 @@
+[
+  {
+    "restaurant": "McDonald's India",
+    "items": [
+      {
+        "name": "McAloo Tikki Burger",
+        "calories": 339,
+        "protein": 8,
+        "carbs": 50,
+        "fat": 11,
+        "fiber": 4,
+        "measurement": {
+          "type": "piece",
+          "averageWeight": 146,
+          "displayUnit": "Burger",
+          "portionOptions": [1,2]
+        }
+      },
+      {
+        "name": "McChicken Burger",
+        "calories": 400,
+        "protein": 15,
+        "carbs": 40,
+        "fat": 18,
+        "fiber": 2,
+        "measurement": {
+          "type": "piece",
+          "averageWeight": 170,
+          "displayUnit": "Burger",
+          "portionOptions": [1,2]
+        }
+      }
+    ]
+  },
+  {
+    "restaurant": "Domino's",
+    "items": [
+      {
+        "name": "Margherita Pizza",
+        "calories": 266,
+        "protein": 11,
+        "carbs": 33,
+        "fat": 10,
+        "fiber": 2,
+        "measurement": {
+          "type": "slice",
+          "averageWeight": 110,
+          "displayUnit": "Slice",
+          "portionOptions": [1,2,3,4,5,6]
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "name": "Veg Burger",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 295,
+      "protein": 9,
+      "carbs": 35,
+      "fat": 13,
+      "fiber": 3
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 180,
+      "displayUnit": "Burger",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍔",
+    "image": "/foods/veg-burger.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chicken Burger",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 280,
+      "protein": 15,
+      "carbs": 29,
+      "fat": 12,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 220,
+      "displayUnit": "Burger",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍔",
+    "image": "/foods/chicken-burger.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "French Fries",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 312,
+      "protein": 3.4,
+      "carbs": 41,
+      "fat": 15,
+      "fiber": 3.8
+    },
+    "measurement": {
+      "type": "pack",
+      "averageWeight": 120,
+      "displayUnit": "Pack",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍟",
+    "image": "/foods/fries.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Margherita Pizza",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 266,
+      "protein": 11,
+      "carbs": 33,
+      "fat": 10,
+      "fiber": 2.3
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 110,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4,5,6]
+    },
+    "defaultServing": 2,
+    "emoji": "🍕",
+    "image": "/foods/margherita.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chicken Pizza",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 285,
+      "protein": 13,
+      "carbs": 31,
+      "fat": 12,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 120,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4,5,6]
+    },
+    "defaultServing": 2,
+    "emoji": "🍕",
+    "image": "/foods/chicken-pizza.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Veg Sandwich",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 240,
+      "protein": 8,
+      "carbs": 32,
+      "fat": 8,
+      "fiber": 3
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 180,
+      "displayUnit": "Sandwich",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🥪",
+    "image": "/foods/veg-sandwich.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chicken Sandwich",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 260,
+      "protein": 16,
+      "carbs": 28,
+      "fat": 9,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 200,
+      "displayUnit": "Sandwich",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🥪",
+    "image": "/foods/chicken-sandwich.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chicken Momos",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 210,
+      "protein": 11,
+      "carbs": 24,
+      "fat": 8,
+      "fiber": 1
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 35,
+      "displayUnit": "Momo",
+      "portionOptions": [4,6,8,10]
+    },
+    "defaultServing": 6,
+    "emoji": "🥟",
+    "image": "/foods/chicken-momos.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Veg Momos",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 185,
+      "protein": 6,
+      "carbs": 28,
+      "fat": 5,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 35,
+      "displayUnit": "Momo",
+      "portionOptions": [4,6,8,10]
+    },
+    "defaultServing": 6,
+    "emoji": "🥟",
+    "image": "/foods/veg-momos.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Instant Noodles (Maggi)",
+    "category": "Fast Food",
+    "nutritionPer100": {
+      "calories": 448,
+      "protein": 9,
+      "carbs": 63,
+      "fat": 17,
+      "fiber": 3
+    },
+    "measurement": {
+      "type": "packet",
+      "averageWeight": 70,
+      "displayUnit": "Packet",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍜",
+    "image": "/foods/maggi.png",
+    "categoryColor": "#EF4444",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

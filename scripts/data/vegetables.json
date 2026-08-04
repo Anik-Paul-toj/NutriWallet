@@ -1,0 +1,347 @@
+[
+  {
+    "name": "Potato",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 77,
+      "protein": 2,
+      "carbs": 17.5,
+      "fat": 0.1,
+      "fiber": 2.2
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🥔",
+    "image": "/foods/potato.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Sweet Potato",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 86,
+      "protein": 1.6,
+      "carbs": 20.1,
+      "fat": 0.1,
+      "fiber": 3
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🍠",
+    "image": "/foods/sweet-potato.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Tomato",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 18,
+      "protein": 0.9,
+      "carbs": 3.9,
+      "fat": 0.2,
+      "fiber": 1.2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 120,
+      "displayUnit": "Tomato",
+      "portionOptions": [1,2,3,4,5]
+    },
+    "defaultServing": 1,
+    "emoji": "🍅",
+    "image": "/foods/tomato.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Onion",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 40,
+      "protein": 1.1,
+      "carbs": 9.3,
+      "fat": 0.1,
+      "fiber": 1.7
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 110,
+      "displayUnit": "Onion",
+      "portionOptions": [1,2,3,4]
+    },
+    "defaultServing": 1,
+    "emoji": "🧅",
+    "image": "/foods/onion.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Carrot",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 41,
+      "protein": 0.9,
+      "carbs": 9.6,
+      "fat": 0.2,
+      "fiber": 2.8
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 60,
+      "displayUnit": "Carrot",
+      "portionOptions": [1,2,3,4]
+    },
+    "defaultServing": 2,
+    "emoji": "🥕",
+    "image": "/foods/carrot.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Cucumber",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 15,
+      "protein": 0.7,
+      "carbs": 3.6,
+      "fat": 0.1,
+      "fiber": 0.5
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 200,
+      "displayUnit": "Cucumber",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "🥒",
+    "image": "/foods/cucumber.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Spinach",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 23,
+      "protein": 2.9,
+      "carbs": 3.6,
+      "fat": 0.4,
+      "fiber": 2.2
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🥬",
+    "image": "/foods/spinach.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Broccoli",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 34,
+      "protein": 2.8,
+      "carbs": 6.6,
+      "fat": 0.4,
+      "fiber": 2.6
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🥦",
+    "image": "/foods/broccoli.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Cauliflower",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 25,
+      "protein": 1.9,
+      "carbs": 5,
+      "fat": 0.3,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🥦",
+    "image": "/foods/cauliflower.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Capsicum",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 31,
+      "protein": 1,
+      "carbs": 6,
+      "fat": 0.3,
+      "fiber": 2.1
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 120,
+      "displayUnit": "Capsicum",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "🫑",
+    "image": "/foods/capsicum.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Mushroom",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 22,
+      "protein": 3.1,
+      "carbs": 3.3,
+      "fat": 0.3,
+      "fiber": 1
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🍄",
+    "image": "/foods/mushroom.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Green Beans",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 31,
+      "protein": 1.8,
+      "carbs": 7,
+      "fat": 0.1,
+      "fiber": 3.4
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🫛",
+    "image": "/foods/beans.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Corn",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 96,
+      "protein": 3.4,
+      "carbs": 21,
+      "fat": 1.5,
+      "fiber": 2.4
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🌽",
+    "image": "/foods/corn.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Beetroot",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 43,
+      "protein": 1.6,
+      "carbs": 10,
+      "fat": 0.2,
+      "fiber": 2.8
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🫜",
+    "image": "/foods/beetroot.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Bottle Gourd",
+    "category": "Vegetables",
+    "nutritionPer100": {
+      "calories": 14,
+      "protein": 0.6,
+      "carbs": 3.4,
+      "fat": 0.1,
+      "fiber": 1.2
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🥒",
+    "image": "/foods/bottle-gourd.png",
+    "categoryColor": "#22C55E",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

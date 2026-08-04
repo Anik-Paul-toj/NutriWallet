@@ -1,0 +1,232 @@
+[
+  {
+    "name": "Almonds",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 579,
+      "protein": 21.2,
+      "carbs": 21.6,
+      "fat": 49.9,
+      "fiber": 12.5
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50,100]
+    },
+    "defaultServing": 30,
+    "emoji": "🌰",
+    "image": "/foods/almonds.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Cashews",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 553,
+      "protein": 18.2,
+      "carbs": 30.2,
+      "fat": 43.8,
+      "fiber": 3.3
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50,100]
+    },
+    "defaultServing": 30,
+    "emoji": "🥜",
+    "image": "/foods/cashews.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Walnuts",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 654,
+      "protein": 15.2,
+      "carbs": 13.7,
+      "fat": 65.2,
+      "fiber": 6.7
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50]
+    },
+    "defaultServing": 30,
+    "emoji": "🌰",
+    "image": "/foods/walnuts.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Peanuts",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 567,
+      "protein": 25.8,
+      "carbs": 16.1,
+      "fat": 49.2,
+      "fiber": 8.5
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50,100]
+    },
+    "defaultServing": 30,
+    "emoji": "🥜",
+    "image": "/foods/peanuts.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Pistachios",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 562,
+      "protein": 20.2,
+      "carbs": 28,
+      "fat": 45.4,
+      "fiber": 10.6
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50]
+    },
+    "defaultServing": 30,
+    "emoji": "🥜",
+    "image": "/foods/pistachios.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Pumpkin Seeds",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 559,
+      "protein": 30.2,
+      "carbs": 10.7,
+      "fat": 49,
+      "fiber": 6
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50]
+    },
+    "defaultServing": 20,
+    "emoji": "🎃",
+    "image": "/foods/pumpkin-seeds.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Sunflower Seeds",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 584,
+      "protein": 20.8,
+      "carbs": 20,
+      "fat": 51.5,
+      "fiber": 8.6
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [10,20,30,50]
+    },
+    "defaultServing": 20,
+    "emoji": "🌻",
+    "image": "/foods/sunflower-seeds.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chia Seeds",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 486,
+      "protein": 16.5,
+      "carbs": 42.1,
+      "fat": 30.7,
+      "fiber": 34.4
+    },
+    "measurement": {
+      "type": "tablespoon",
+      "averageWeight": 12,
+      "displayUnit": "tbsp",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "⚫",
+    "image": "/foods/chia-seeds.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Flax Seeds",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 534,
+      "protein": 18.3,
+      "carbs": 28.9,
+      "fat": 42.2,
+      "fiber": 27.3
+    },
+    "measurement": {
+      "type": "tablespoon",
+      "averageWeight": 10,
+      "displayUnit": "tbsp",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "🟤",
+    "image": "/foods/flax-seeds.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Sesame Seeds",
+    "category": "Nuts & Seeds",
+    "nutritionPer100": {
+      "calories": 573,
+      "protein": 17.7,
+      "carbs": 23.5,
+      "fat": 49.7,
+      "fiber": 11.8
+    },
+    "measurement": {
+      "type": "tablespoon",
+      "averageWeight": 9,
+      "displayUnit": "tbsp",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "⚪",
+    "image": "/foods/sesame-seeds.png",
+    "categoryColor": "#8B5CF6",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

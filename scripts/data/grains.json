@@ -1,0 +1,324 @@
+[
+  {
+    "name": "Daliya (Broken Wheat)",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 372.68,
+      "protein": 12.15,
+      "carbs": 76.59,
+      "fat": 1.33,
+      "fiber": 6.68
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [30,50,75,100,150,200]
+    },
+    "defaultServing": 60,
+    "emoji": "🌾",
+    "image": "/foods/daliya.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "White Rice (Raw)",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 348,
+      "protein": 6.8,
+      "carbs": 78.2,
+      "fat": 0.5,
+      "fiber": 0.6
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [25,50,75,100,150,200,250]
+    },
+    "defaultServing": 100,
+    "emoji": "🍚",
+    "image": "/foods/raw-rice.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Cooked White Rice",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 130,
+      "protein": 2.7,
+      "carbs": 28.2,
+      "fat": 0.3,
+      "fiber": 0.4
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [100,150,200,250,300]
+    },
+    "defaultServing": 200,
+    "emoji": "🍚",
+    "image": "/foods/cooked-rice.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Brown Rice",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 370,
+      "protein": 7.9,
+      "carbs": 77.2,
+      "fat": 2.9,
+      "fiber": 3.5
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🍚",
+    "image": "/foods/brown-rice.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Basmati Rice (Raw)",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 350,
+      "protein": 7.1,
+      "carbs": 78,
+      "fat": 0.6,
+      "fiber": 1
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,100,150,200]
+    },
+    "defaultServing": 100,
+    "emoji": "🍚",
+    "image": "/foods/basmati-rice.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Rolled Oats",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 389,
+      "protein": 16.9,
+      "carbs": 66.3,
+      "fat": 6.9,
+      "fiber": 10.6
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [25,40,50,75,100]
+    },
+    "defaultServing": 50,
+    "emoji": "🥣",
+    "image": "/foods/oats.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Poha",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 351,
+      "protein": 6.7,
+      "carbs": 76.9,
+      "fat": 1.2,
+      "fiber": 2.4
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,75,100,150]
+    },
+    "defaultServing": 75,
+    "emoji": "🍛",
+    "image": "/foods/poha.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Quinoa",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 368,
+      "protein": 14.1,
+      "carbs": 64.2,
+      "fat": 6.1,
+      "fiber": 7
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,75,100,150]
+    },
+    "defaultServing": 75,
+    "emoji": "🌾",
+    "image": "/foods/quinoa.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Whole Wheat Flour",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 340,
+      "protein": 13.2,
+      "carbs": 72,
+      "fat": 2.5,
+      "fiber": 10.7
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [30,50,75,100]
+    },
+    "defaultServing": 50,
+    "emoji": "🌾",
+    "image": "/foods/wheat-flour.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chapati",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 297,
+      "protein": 9.1,
+      "carbs": 57.1,
+      "fat": 3.7,
+      "fiber": 4.9
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 40,
+      "displayUnit": "Chapati",
+      "portionOptions": [1,2,3,4,5]
+    },
+    "defaultServing": 2,
+    "emoji": "🫓",
+    "image": "/foods/chapati.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Roti",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 297,
+      "protein": 9.1,
+      "carbs": 57.1,
+      "fat": 3.7,
+      "fiber": 4.9
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 40,
+      "displayUnit": "Roti",
+      "portionOptions": [1,2,3,4,5]
+    },
+    "defaultServing": 2,
+    "emoji": "🫓",
+    "image": "/foods/roti.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "White Bread",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 265,
+      "protein": 9,
+      "carbs": 49,
+      "fat": 3.2,
+      "fiber": 2.7
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 30,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4,5]
+    },
+    "defaultServing": 2,
+    "emoji": "🍞",
+    "image": "/foods/white-bread.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Brown Bread",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 247,
+      "protein": 12.5,
+      "carbs": 41,
+      "fat": 4.2,
+      "fiber": 6.5
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 30,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4,5]
+    },
+    "defaultServing": 2,
+    "emoji": "🍞",
+    "image": "/foods/brown-bread.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Multigrain Bread",
+    "category": "Grains",
+    "nutritionPer100": {
+      "calories": 252,
+      "protein": 11,
+      "carbs": 43,
+      "fat": 4,
+      "fiber": 7
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 30,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4,5]
+    },
+    "defaultServing": 2,
+    "emoji": "🍞",
+    "image": "/foods/multigrain-bread.png",
+    "categoryColor": "#F59E0B",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

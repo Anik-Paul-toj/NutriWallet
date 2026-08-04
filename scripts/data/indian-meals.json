@@ -1,0 +1,232 @@
+[
+  {
+    "name": "Chicken Biryani",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 180,
+      "protein": 11,
+      "carbs": 18,
+      "fat": 8,
+      "fiber": 1.2
+    },
+    "measurement": {
+      "type": "bowl",
+      "averageWeight": 300,
+      "displayUnit": "Bowl",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍛",
+    "image": "/foods/chicken-biryani.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Veg Biryani",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 155,
+      "protein": 4,
+      "carbs": 27,
+      "fat": 4,
+      "fiber": 2.5
+    },
+    "measurement": {
+      "type": "bowl",
+      "averageWeight": 300,
+      "displayUnit": "Bowl",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍛",
+    "image": "/foods/veg-biryani.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Egg Fried Rice",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 175,
+      "protein": 6,
+      "carbs": 24,
+      "fat": 6,
+      "fiber": 1.1
+    },
+    "measurement": {
+      "type": "plate",
+      "averageWeight": 350,
+      "displayUnit": "Plate",
+      "portionOptions": [1]
+    },
+    "defaultServing": 1,
+    "emoji": "🍳",
+    "image": "/foods/egg-fried-rice.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Chicken Fried Rice",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 182,
+      "protein": 9,
+      "carbs": 23,
+      "fat": 6,
+      "fiber": 1
+    },
+    "measurement": {
+      "type": "plate",
+      "averageWeight": 350,
+      "displayUnit": "Plate",
+      "portionOptions": [1]
+    },
+    "defaultServing": 1,
+    "emoji": "🍗",
+    "image": "/foods/chicken-fried-rice.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Rajma Chawal",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 142,
+      "protein": 5.5,
+      "carbs": 24,
+      "fat": 2,
+      "fiber": 3
+    },
+    "measurement": {
+      "type": "plate",
+      "averageWeight": 350,
+      "displayUnit": "Plate",
+      "portionOptions": [1]
+    },
+    "defaultServing": 1,
+    "emoji": "🍚",
+    "image": "/foods/rajma-chawal.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Dal Rice",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 135,
+      "protein": 4.8,
+      "carbs": 23,
+      "fat": 2,
+      "fiber": 2.3
+    },
+    "measurement": {
+      "type": "plate",
+      "averageWeight": 350,
+      "displayUnit": "Plate",
+      "portionOptions": [1]
+    },
+    "defaultServing": 1,
+    "emoji": "🍚",
+    "image": "/foods/dal-rice.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Khichdi",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 120,
+      "protein": 4.2,
+      "carbs": 21,
+      "fat": 2,
+      "fiber": 2.5
+    },
+    "measurement": {
+      "type": "bowl",
+      "averageWeight": 300,
+      "displayUnit": "Bowl",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🥣",
+    "image": "/foods/khichdi.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Poha",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 130,
+      "protein": 3,
+      "carbs": 24,
+      "fat": 3,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "plate",
+      "averageWeight": 250,
+      "displayUnit": "Plate",
+      "portionOptions": [1]
+    },
+    "defaultServing": 1,
+    "emoji": "🍽️",
+    "image": "/foods/poha-meal.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Upma",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 125,
+      "protein": 3,
+      "carbs": 21,
+      "fat": 3,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "plate",
+      "averageWeight": 250,
+      "displayUnit": "Plate",
+      "portionOptions": [1]
+    },
+    "defaultServing": 1,
+    "emoji": "🍽️",
+    "image": "/foods/upma.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Idli",
+    "category": "Indian Meals",
+    "nutritionPer100": {
+      "calories": 146,
+      "protein": 4.5,
+      "carbs": 28,
+      "fat": 1,
+      "fiber": 1.2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 60,
+      "displayUnit": "Idli",
+      "portionOptions": [1,2,3,4]
+    },
+    "defaultServing": 2,
+    "emoji": "🥥",
+    "image": "/foods/idli.png",
+    "categoryColor": "#F97316",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

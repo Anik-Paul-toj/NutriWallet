@@ -1,0 +1,194 @@
+[
+  {
+    "name": "Whey Protein Concentrate",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 400,
+      "protein": 80,
+      "carbs": 8,
+      "fat": 6,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "scoop",
+      "averageWeight": 30,
+      "displayUnit": "Scoop",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "🥤",
+    "image": "/foods/whey.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Whey Protein Isolate",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 370,
+      "protein": 90,
+      "carbs": 2,
+      "fat": 1,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "scoop",
+      "averageWeight": 30,
+      "displayUnit": "Scoop",
+      "portionOptions": [1,2,3]
+    },
+    "defaultServing": 1,
+    "emoji": "🥤",
+    "image": "/foods/whey-isolate.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Creatine Monohydrate",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [3,5,10]
+    },
+    "defaultServing": 3,
+    "emoji": "⚪",
+    "image": "/foods/creatine.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Mass Gainer",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 390,
+      "protein": 22,
+      "carbs": 67,
+      "fat": 4,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [50,75,100,150]
+    },
+    "defaultServing": 100,
+    "emoji": "🥤",
+    "image": "/foods/mass-gainer.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Peanut Butter",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 588,
+      "protein": 25,
+      "carbs": 20,
+      "fat": 50,
+      "fiber": 6
+    },
+    "measurement": {
+      "type": "tablespoon",
+      "averageWeight": 16,
+      "displayUnit": "tbsp",
+      "portionOptions": [1,2,3,4]
+    },
+    "defaultServing": 2,
+    "emoji": "🥜",
+    "image": "/foods/peanut-butter.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Electrolyte Drink",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 25,
+      "protein": 0,
+      "carbs": 6,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [250,500,750]
+    },
+    "defaultServing": 500,
+    "emoji": "⚡",
+    "image": "/foods/electrolyte.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Protein Bar",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 370,
+      "protein": 30,
+      "carbs": 35,
+      "fat": 12,
+      "fiber": 8
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 60,
+      "displayUnit": "Bar",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍫",
+    "image": "/foods/protein-bar.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "BCAA",
+    "category": "Supplements",
+    "brand": "Generic",
+    "nutritionPer100": {
+      "calories": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "scoop",
+      "averageWeight": 10,
+      "displayUnit": "Scoop",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "💪",
+    "image": "/foods/bcaa.png",
+    "categoryColor": "#EC4899",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

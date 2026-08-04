@@ -1,0 +1,194 @@
+[
+  {
+    "name": "Britannia Whole Wheat Bread",
+    "category": "Packaged Foods",
+    "brand": "Britannia",
+    "nutritionPer100": {
+      "calories": 265,
+      "protein": 11,
+      "carbs": 49,
+      "fat": 3.2,
+      "fiber": 7
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 30,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4,5,6]
+    },
+    "defaultServing": 2,
+    "emoji": "🍞",
+    "image": "/foods/britannia-bread.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Amul Butter",
+    "category": "Packaged Foods",
+    "brand": "Amul",
+    "nutritionPer100": {
+      "calories": 717,
+      "protein": 0.9,
+      "carbs": 0.1,
+      "fat": 81,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "grams",
+      "averageWeight": 100,
+      "displayUnit": "g",
+      "portionOptions": [5,10,15,20]
+    },
+    "defaultServing": 10,
+    "emoji": "🧈",
+    "image": "/foods/amul-butter.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Amul Cheese Slice",
+    "category": "Packaged Foods",
+    "brand": "Amul",
+    "nutritionPer100": {
+      "calories": 315,
+      "protein": 20,
+      "carbs": 4,
+      "fat": 25,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "slice",
+      "averageWeight": 20,
+      "displayUnit": "Slice",
+      "portionOptions": [1,2,3,4]
+    },
+    "defaultServing": 2,
+    "emoji": "🧀",
+    "image": "/foods/amul-cheese.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Maggi 2-Minute Noodles",
+    "category": "Packaged Foods",
+    "brand": "Nestlé",
+    "nutritionPer100": {
+      "calories": 448,
+      "protein": 9,
+      "carbs": 63,
+      "fat": 17,
+      "fiber": 3
+    },
+    "measurement": {
+      "type": "packet",
+      "averageWeight": 70,
+      "displayUnit": "Packet",
+      "portionOptions": [1,2]
+    },
+    "defaultServing": 1,
+    "emoji": "🍜",
+    "image": "/foods/maggi.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Parle-G Biscuit",
+    "category": "Packaged Foods",
+    "brand": "Parle",
+    "nutritionPer100": {
+      "calories": 450,
+      "protein": 7,
+      "carbs": 76,
+      "fat": 12,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 5.5,
+      "displayUnit": "Biscuit",
+      "portionOptions": [2,4,6,8,10]
+    },
+    "defaultServing": 4,
+    "emoji": "🍪",
+    "image": "/foods/parleg.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Oreo Biscuit",
+    "category": "Packaged Foods",
+    "brand": "Oreo",
+    "nutritionPer100": {
+      "calories": 480,
+      "protein": 5,
+      "carbs": 71,
+      "fat": 20,
+      "fiber": 2
+    },
+    "measurement": {
+      "type": "piece",
+      "averageWeight": 11,
+      "displayUnit": "Biscuit",
+      "portionOptions": [2,4,6,8]
+    },
+    "defaultServing": 2,
+    "emoji": "🍪",
+    "image": "/foods/oreo.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Coca-Cola",
+    "category": "Packaged Foods",
+    "brand": "Coca-Cola",
+    "nutritionPer100": {
+      "calories": 42,
+      "protein": 0,
+      "carbs": 10.6,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [250,300,500]
+    },
+    "defaultServing": 250,
+    "emoji": "🥤",
+    "image": "/foods/coke.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  },
+  {
+    "name": "Sprite",
+    "category": "Packaged Foods",
+    "brand": "Sprite",
+    "nutritionPer100": {
+      "calories": 40,
+      "protein": 0,
+      "carbs": 10,
+      "fat": 0,
+      "fiber": 0
+    },
+    "measurement": {
+      "type": "ml",
+      "averageWeight": 100,
+      "displayUnit": "ml",
+      "portionOptions": [250,300,500]
+    },
+    "defaultServing": 250,
+    "emoji": "🥤",
+    "image": "/foods/sprite.png",
+    "categoryColor": "#6366F1",
+    "trackCost": true,
+    "isCustom": false
+  }
+]

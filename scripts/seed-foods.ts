@@ -1,296 +1,274 @@
 /**
  * scripts/seed-foods.ts
  *
- * Seeds the Food Master Database with default Indian foods.
- * Safe to run multiple times — uses upsert to avoid duplicates.
+ * Production-Ready NutriWallet Food Database Seeder.
+ * Reads all JSON files in scripts/data/, validates objects, avoids duplicates,
+ * and performs fast bulk insertions into MongoDB Atlas.
  *
- * Usage: npm run seed:foods
+ * Usage: npm run seed
  */
 
 import mongoose from "mongoose";
-import { readFileSync } from "fs";
-import { resolve } from "path";
+import { readFileSync, readdirSync, existsSync } from "fs";
+import { resolve, join } from "path";
 
-// ─── Load .env.local manually (tsx doesn't auto-load it) ─────────────────────
+// ─── Load Environment Variables ───────────────────────────────────────────────
 
 try {
   const envPath = resolve(process.cwd(), ".env.local");
-  const lines = readFileSync(envPath, "utf-8").split("\n");
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eqIndex = trimmed.indexOf("=");
-    if (eqIndex === -1) continue;
-    const key = trimmed.slice(0, eqIndex).trim();
-    const value = trimmed.slice(eqIndex + 1).trim();
-    if (key && !(key in process.env)) {
-      process.env[key] = value;
+  if (existsSync(envPath)) {
+    const lines = readFileSync(envPath, "utf-8").split("\n");
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIndex = trimmed.indexOf("=");
+      if (eqIndex === -1) continue;
+      const key = trimmed.slice(0, eqIndex).trim();
+      const value = trimmed.slice(eqIndex + 1).trim();
+      if (key && !(key in process.env)) {
+        process.env[key] = value;
+      }
     }
   }
 } catch {
-  // .env.local not found — rely on environment variables already set
+  // Rely on existing process.env
 }
 
 import { Food } from "../models/Food";
 
-const MONGODB_URI = process.env.MONGODB_URI!;
+const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
-  console.error("❌ MONGODB_URI is not defined in environment variables");
+  console.error("❌ MONGODB_URI is not defined in environment variables.");
   process.exit(1);
 }
 
-// ─── Default Foods ────────────────────────────────────────────────────────────
+// ─── Mappings & Normalizers ───────────────────────────────────────────────────
 
-const defaultFoods = [
-  {
-    name: "Nutrela Soya Chunks",
-    category: "Protein",
-    unit: "g",
-    displayUnit: "bowl",
-    brand: "Nutrela",
-    emoji: "🥩",
-    nutritionPer100g: { calories: 354.14, protein: 53.19, carbs: 33.5, fat: 0.82, fiber: 0 },
-    defaultServing: 50,
-    servingOptions: [
-      { label: "1 small bowl", grams: 50 },
-      { label: "1 medium bowl", grams: 100 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Daliya (Broken Wheat)",
-    category: "Grains",
-    unit: "g",
-    displayUnit: "bowl",
-    emoji: "🌾",
-    nutritionPer100g: { calories: 372.68, protein: 12.15, carbs: 76.59, fat: 1.33, fiber: 6.68 },
-    defaultServing: 100,
-    servingOptions: [
-      { label: "1 small bowl", grams: 80 },
-      { label: "1 medium bowl", grams: 100 },
-      { label: "1 large bowl", grams: 150 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Cooked Rice (White)",
-    category: "Grains",
-    unit: "g",
-    displayUnit: "bowl",
-    emoji: "🍚",
-    nutritionPer100g: { calories: 130, protein: 2.7, carbs: 28.2, fat: 0.3, fiber: 0.4 },
-    defaultServing: 150,
-    servingOptions: [
-      { label: "1 small bowl (katori)", grams: 100 },
-      { label: "1 medium bowl", grams: 150 },
-      { label: "1 large bowl", grams: 200 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Chicken Breast (Raw)",
-    category: "Protein",
-    unit: "g",
-    emoji: "🍗",
-    nutritionPer100g: { calories: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0 },
-    defaultServing: 150,
-    servingOptions: [
-      { label: "1 small piece", grams: 100 },
-      { label: "1 medium piece", grams: 150 },
-      { label: "1 large piece", grams: 200 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Whole Egg (Raw)",
-    category: "Protein",
-    unit: "piece",
-    displayUnit: "egg",
-    emoji: "🥚",
-    nutritionPer100g: { calories: 143, protein: 12.6, carbs: 0.7, fat: 9.5, fiber: 0 },
-    defaultServing: 1,
-    servingOptions: [
-      { label: "1 egg (medium)", grams: 50 },
-      { label: "2 eggs", grams: 100 },
-      { label: "3 eggs", grams: 150 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Moong Dal (Cooked)",
-    category: "Legumes",
-    unit: "g",
-    displayUnit: "bowl",
-    emoji: "🫘",
-    nutritionPer100g: { calories: 105, protein: 7.0, carbs: 19.15, fat: 0.38, fiber: 7.6 },
-    defaultServing: 150,
-    servingOptions: [
-      { label: "1 small bowl", grams: 100 },
-      { label: "1 medium bowl", grams: 150 },
-      { label: "1 large bowl", grams: 200 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Rolled Oats",
-    category: "Grains",
-    unit: "g",
-    displayUnit: "bowl",
-    emoji: "🥣",
-    nutritionPer100g: { calories: 389, protein: 16.9, carbs: 66.3, fat: 6.9, fiber: 10.6 },
-    defaultServing: 50,
-    servingOptions: [
-      { label: "1 small bowl", grams: 40 },
-      { label: "1 medium bowl", grams: 50 },
-      { label: "1 large bowl", grams: 80 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Paneer",
-    category: "Dairy",
-    unit: "g",
-    emoji: "🧈",
-    nutritionPer100g: { calories: 265, protein: 18.3, carbs: 1.2, fat: 20.8, fiber: 0 },
-    defaultServing: 100,
-    servingOptions: [
-      { label: "1 small cube (50g)", grams: 50 },
-      { label: "1 medium cube (100g)", grams: 100 },
-      { label: "1 large portion (150g)", grams: 150 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Banana",
-    category: "Fruits",
-    unit: "piece",
-    displayUnit: "banana",
-    emoji: "🍌",
-    nutritionPer100g: { calories: 89, protein: 1.1, carbs: 22.8, fat: 0.3, fiber: 2.6 },
-    defaultServing: 1,
-    servingOptions: [
-      { label: "1 small banana", grams: 90 },
-      { label: "1 medium banana", grams: 120 },
-      { label: "1 large banana", grams: 150 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Milk (Full Fat)",
-    category: "Dairy",
-    unit: "ml",
-    displayUnit: "glass",
-    emoji: "🥛",
-    nutritionPer100g: { calories: 61, protein: 3.2, carbs: 4.8, fat: 3.3, fiber: 0 },
-    defaultServing: 250,
-    servingOptions: [
-      { label: "1 small glass", grams: 150 },
-      { label: "1 medium glass", grams: 250 },
-      { label: "1 large glass", grams: 350 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Curd (Dahi)",
-    category: "Dairy",
-    unit: "g",
-    displayUnit: "bowl",
-    emoji: "🥛",
-    nutritionPer100g: { calories: 60, protein: 3.5, carbs: 4.7, fat: 3.3, fiber: 0 },
-    defaultServing: 100,
-    servingOptions: [
-      { label: "1 small bowl", grams: 80 },
-      { label: "1 medium bowl", grams: 100 },
-      { label: "1 large bowl", grams: 150 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-  {
-    name: "Mixed Vegetables (Cooked)",
-    category: "Vegetables",
-    unit: "g",
-    displayUnit: "bowl",
-    emoji: "🥗",
-    nutritionPer100g: { calories: 65, protein: 2.6, carbs: 13.2, fat: 0.5, fiber: 4.0 },
-    defaultServing: 150,
-    servingOptions: [
-      { label: "1 small bowl", grams: 100 },
-      { label: "1 medium bowl", grams: 150 },
-      { label: "1 large bowl", grams: 200 },
-    ],
-    trackCost: true,
-    favorite: false,
-    isCustom: false,
-  },
-];
+const VALID_CATEGORIES = [
+  "Protein",
+  "Grains",
+  "Vegetables",
+  "Fruits",
+  "Dairy",
+  "Nuts & Seeds",
+  "Legumes",
+  "Beverages",
+  "Snacks",
+  "Custom",
+] as const;
 
-// ─── Seed Function ────────────────────────────────────────────────────────────
+function normalizeCategory(rawCat?: string): typeof VALID_CATEGORIES[number] {
+  if (!rawCat) return "Snacks";
+  const catMap: Record<string, typeof VALID_CATEGORIES[number]> = {
+    Protein: "Protein",
+    Grains: "Grains",
+    Vegetables: "Vegetables",
+    Fruits: "Fruits",
+    Dairy: "Dairy",
+    "Nuts & Seeds": "Nuts & Seeds",
+    Pulses: "Legumes",
+    Legumes: "Legumes",
+    Beverages: "Beverages",
+    "Indian Meals": "Snacks",
+    "Fast Food": "Snacks",
+    "Packaged Foods": "Snacks",
+    Snacks: "Snacks",
+  };
+  return catMap[rawCat] || "Snacks";
+}
 
-async function seedFoods() {
+function normalizeUnit(rawUnit?: string): "g" | "ml" | "piece" | "cup" | "tbsp" | "tsp" {
+  if (!rawUnit) return "g";
+  const u = rawUnit.toLowerCase();
+  if (u === "grams" || u === "g") return "g";
+  if (u === "ml") return "ml";
+  if (u === "tablespoon" || u === "tbsp") return "tbsp";
+  if (u === "teaspoon" || u === "tsp") return "tsp";
+  if (u === "cup") return "cup";
+  return "piece";
+}
+
+// ─── Seeder Main Logic ────────────────────────────────────────────────────────
+
+async function seed() {
+  let filesRead = 0;
+  let foodsFound = 0;
+  let insertedCount = 0;
+  let skippedCount = 0;
+  let errorCount = 0;
+
+  const dataDir = resolve(process.cwd(), "scripts/data");
+
+  if (!existsSync(dataDir)) {
+    console.error(`❌ Directory not found: ${dataDir}`);
+    process.exit(1);
+  }
+
+  const jsonFiles = readdirSync(dataDir).filter((file) => file.endsWith(".json"));
+  filesRead = jsonFiles.length;
+
+  const candidateFoods: any[] = [];
+
+  // Read every JSON file inside scripts/data
+  for (const file of jsonFiles) {
+    try {
+      const filePath = join(dataDir, file);
+      const content = readFileSync(filePath, "utf-8");
+      const parsed = JSON.parse(content);
+
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (item && typeof item === "object") {
+            if (Array.isArray(item.items)) {
+              for (const subItem of item.items) {
+                candidateFoods.push({
+                  ...subItem,
+                  brand: subItem.brand || item.restaurant,
+                  category: subItem.category || "Fast Food",
+                });
+              }
+            } else {
+              candidateFoods.push(item);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error(`Error reading JSON file ${file}:`, err);
+      errorCount++;
+    }
+  }
+
+  foodsFound = candidateFoods.length;
+
+  // Validate objects and format for Mongoose model
+  const validDocList: any[] = [];
+  const candidateNames = new Set<string>();
+
+  for (const item of candidateFoods) {
+    try {
+      const name = item.name?.trim();
+      const nutrition = item.nutritionPer100 || item.nutritionPer100g || {
+        calories: item.calories,
+        protein: item.protein,
+        carbs: item.carbs,
+        fat: item.fat,
+        fiber: item.fiber ?? 0,
+      };
+
+      const measurement = item.measurement;
+      const defaultServing = item.defaultServing ?? item.servingSize ?? item.measurement?.averageWeight ?? 100;
+      const trackCost = item.trackCost !== undefined ? Boolean(item.trackCost) : true;
+      const isCustom = item.isCustom !== undefined ? Boolean(item.isCustom) : false;
+
+      // Validation requirements
+      if (
+        !name ||
+        !nutrition ||
+        typeof nutrition.calories !== "number" ||
+        typeof nutrition.protein !== "number" ||
+        typeof nutrition.carbs !== "number" ||
+        typeof nutrition.fat !== "number" ||
+        defaultServing === undefined ||
+        defaultServing === null
+      ) {
+        errorCount++;
+        continue;
+      }
+
+      const rawUnit = typeof measurement === "object" ? measurement.type : item.unit || "g";
+      const unit = normalizeUnit(rawUnit);
+      const category = normalizeCategory(item.category);
+
+      let servingOptions: any[] | undefined = undefined;
+      if (measurement?.portionOptions && Array.isArray(measurement.portionOptions)) {
+        servingOptions = measurement.portionOptions.map((opt: any) =>
+          typeof opt === "number"
+            ? { label: `${opt}${unit}`, grams: opt }
+            : { label: String(opt.label || opt.grams), grams: Number(opt.grams || opt) },
+        );
+      }
+
+      const doc = {
+        name,
+        category,
+        unit,
+        displayUnit: typeof measurement === "object" ? measurement.displayUnit : item.displayUnit,
+        brand: item.brand || undefined,
+        emoji: item.emoji || "🍽️",
+        nutritionPer100g: {
+          calories: Number(nutrition.calories),
+          protein: Number(nutrition.protein),
+          carbs: Number(nutrition.carbs),
+          fat: Number(nutrition.fat),
+          fiber: Number(nutrition.fiber || 0),
+        },
+        defaultServing: Number(defaultServing),
+        servingOptions,
+        image: item.image || undefined,
+        categoryColor: item.categoryColor || undefined,
+        trackCost,
+        favorite: false,
+        isCustom,
+      };
+
+      // Check if duplicate within candidate payload
+      if (candidateNames.has(name.toLowerCase())) {
+        skippedCount++;
+        continue;
+      }
+
+      candidateNames.add(name.toLowerCase());
+      validDocList.push(doc);
+    } catch {
+      errorCount++;
+    }
+  }
+
+  // Connect to DB and check existing foods
   try {
-    console.log("🔌 Connecting to MongoDB...");
-    await mongoose.connect(MONGODB_URI);
-    console.log("✅ Connected to MongoDB");
+    const mongoUri = MONGODB_URI!;
+    await mongoose.connect(mongoUri);
 
-    console.log("\n📦 Seeding foods...");
+    const validNames = validDocList.map((d) => d.name);
+    const existingDocs = await Food.find({ name: { $in: validNames } }, { name: 1 }).lean();
+    const existingNameSet = new Set(existingDocs.map((d) => d.name.toLowerCase()));
 
-    let insertedCount = 0;
-    let updatedCount = 0;
+    const foodsToInsert: any[] = [];
 
-    for (const foodData of defaultFoods) {
-      const result = await Food.updateOne(
-        { name: foodData.name, isCustom: false },
-        { $setOnInsert: foodData },
-        { upsert: true }
-      );
-
-      if (result.upsertedCount > 0) {
-        console.log(`  ✓ Inserted: ${foodData.emoji || "📦"} ${foodData.name}`);
-        insertedCount++;
+    for (const foodDoc of validDocList) {
+      if (existingNameSet.has(foodDoc.name.toLowerCase())) {
+        skippedCount++;
       } else {
-        console.log(`  • Skipped (already exists): ${foodData.name}`);
-        updatedCount++;
+        foodsToInsert.push(foodDoc);
       }
     }
 
-    console.log("\n✨ Seeding complete!");
-    console.log(`   ${insertedCount} foods inserted`);
-    console.log(`   ${updatedCount} foods already existed`);
-    console.log(`   ${defaultFoods.length} total foods in master database\n`);
+    if (foodsToInsert.length > 0) {
+      await Food.insertMany(foodsToInsert, { ordered: false });
+      insertedCount = foodsToInsert.length;
+    }
 
     await mongoose.connection.close();
-    console.log("🔌 Database connection closed");
-    process.exit(0);
-  } catch (error) {
-    console.error("\n❌ Seeding failed:", error);
-    await mongoose.connection.close();
-    process.exit(1);
+  } catch (dbErr) {
+    console.error("Database operation error:", dbErr);
+    errorCount++;
   }
+
+  // Display Output in requested format
+  console.log("================================");
+  console.log("NutriWallet Food Seeder");
+  console.log("================================");
+  console.log(`Files Read  : ${filesRead}`);
+  console.log(`Foods Found : ${foodsFound}`);
+  console.log(`Inserted    : ${insertedCount}`);
+  console.log(`Skipped     : ${skippedCount}`);
+  console.log(`Errors      : ${errorCount}`);
+  console.log("Seed Complete ✅");
+  console.log("================================");
+
+  process.exit(0);
 }
 
-// ─── Run ──────────────────────────────────────────────────────────────────────
-
-seedFoods();
+seed();

@@ -4,14 +4,13 @@
  * features/progress/progress-view.tsx
  *
  * Progress & Historical Goal Completion Module.
- * Displays GitHub heatmap, daily cards, streaks, score gauges,
- * and completion trends using live user data from MongoDB / IndexedDB.
+ * Displays GitHub heatmap, daily cards, streaks, and completion trends
+ * using live user data from MongoDB / IndexedDB.
  */
 
 import { useState } from "react";
 import {
-  Flame, Award, Calendar, ChevronRight, CheckCircle2,
-  AlertCircle, TrendingUp, Sparkles, Filter, CreditCard, Salad,
+  Flame, Award, TrendingUp, Sparkles, Filter, CreditCard, Salad,
 } from "lucide-react";
 
 import { GlassCard } from "@/components/glass-card";
@@ -111,24 +110,9 @@ export function ProgressView() {
         <LoadingSkeleton variant="page" />
       ) : (
         <>
-          {/* ── Top Executive Scores Grid ── */}
-          <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {/* ── Top Highlights Grid ── */}
+          <section className="grid gap-4 md:grid-cols-2">
             
-            {/* Overall Score */}
-            <GlassCard className="space-y-3 relative overflow-hidden">
-              <div className="text-xs uppercase tracking-[0.25em] text-white/50">Overall Discipline</div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-display text-4xl font-bold text-white">
-                  {s?.avgOverallScore ?? 0}
-                </span>
-                <span className="text-sm font-semibold text-cyan-400">/ 100</span>
-              </div>
-              <ProgressBar value={s?.avgOverallScore ?? 0} max={100} tone="cyan" label="Overall Score" />
-              <div className="text-xs text-white/55 pt-1">
-                Weighted composite score of nutrition adherence &amp; budget discipline.
-              </div>
-            </GlassCard>
-
             {/* Streak & Flame */}
             <GlassCard className="space-y-3">
               <div className="flex items-center justify-between">
@@ -167,38 +151,20 @@ export function ProgressView() {
               />
             </GlassCard>
 
-            {/* Nutrition vs Budget Split */}
-            <GlassCard className="space-y-3">
-              <div className="text-xs uppercase tracking-[0.25em] text-white/50">Subscore Breakdown</div>
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs">
-                  <span className="text-white/70">Nutrition Score:</span>
-                  <span className="font-semibold text-violet-300">{s?.avgNutritionScore ?? 0}%</span>
-                </div>
-                <ProgressBar value={s?.avgNutritionScore ?? 0} max={100} tone="violet" />
-                <div className="flex justify-between text-xs pt-1">
-                  <span className="text-white/70">Budget Score:</span>
-                  <span className="font-semibold text-amber-300">{s?.avgBudgetScore ?? 0}%</span>
-                </div>
-                <ProgressBar value={s?.avgBudgetScore ?? 0} max={100} tone="amber" />
-              </div>
-            </GlassCard>
-
           </section>
 
-          {/* ── Nutrient Completion Percentage Grid ── */}
+          {/* ── Nutrient & Budget Completion Percentage Grid ── */}
           <section className="space-y-3">
             <div className="text-xs uppercase tracking-[0.3em] text-white/50">
               Macro &amp; Budget Completion Percentages
             </div>
-            <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-7">
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
               {[
-                { label: "Calories", val: s?.overallCaloriesCompletion ?? 0, tone: "violet" as const, unit: `${s?.avgCalories ?? 0} / ${dailyGoals.calories}` },
+                { label: "Calories", val: s?.overallCaloriesCompletion ?? 0, tone: "violet" as const, unit: `${s?.avgCalories ?? 0} / ${dailyGoals.calories} kcal` },
                 { label: "Protein", val: s?.overallProteinCompletion ?? 0, tone: "mint" as const, unit: `${s?.avgProtein ?? 0}g / ${dailyGoals.protein}g` },
                 { label: "Carbs", val: s?.overallCarbsCompletion ?? 0, tone: "cyan" as const, unit: `${s?.avgCarbs ?? 0}g / ${dailyGoals.carbs}g` },
                 { label: "Fat", val: s?.overallFatCompletion ?? 0, tone: "amber" as const, unit: `${s?.avgFat ?? 0}g / ${dailyGoals.fat}g` },
                 { label: "Fiber", val: s?.overallFiberCompletion ?? 0, tone: "violet" as const, unit: `${s?.avgFiber ?? 0}g / ${dailyGoals.fiber}g` },
-                { label: "Water", val: 80, tone: "cyan" as const, unit: `2.0L / ${(dailyGoals.water / 1000).toFixed(1)}L` },
                 { label: "Budget", val: s?.overallBudgetCompletion ?? 0, tone: "amber" as const, unit: `₹${s?.avgSpending ?? 0} / ₹${dailyBudget}` },
               ].map((item) => (
                 <GlassCard key={item.label} className="space-y-3 p-4">
@@ -338,10 +304,6 @@ export function ProgressView() {
                             <Sparkles size={11} /> Perfect
                           </span>
                         )}
-                        <span className="font-display text-lg font-bold text-cyan-300">
-                          {day.overallScore}
-                          <span className="text-xs text-white/40"> pts</span>
-                        </span>
                       </div>
                     </div>
 

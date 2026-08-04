@@ -8,7 +8,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -88,7 +87,6 @@ export default function OnboardingPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { login } = useAuthStore();
-  const router = useRouter();
 
   const {
     register,
@@ -151,7 +149,7 @@ export default function OnboardingPage() {
         return;
       }
 
-          // Hydrate the auth store with the updated user (isOnboardingCompleted: true)
+      // Hydrate the auth store with the updated user (isOnboardingCompleted: true)
       login(json.user);
       setStep(4); // move to success step
     } catch {
@@ -221,8 +219,7 @@ export default function OnboardingPage() {
             size="lg"
             className="w-full max-w-xs"
             onClick={() => {
-              router.refresh(); // flush middleware cache so new JWT is read
-              router.push("/dashboard");
+              window.location.href = "/dashboard";
             }}
             leadingIcon={<ArrowRight size={16} />}
           >

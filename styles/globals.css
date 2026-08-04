@@ -25,25 +25,6 @@
   --radius-xl: 1.75rem;
 }
 
-.light {
-  --background: 240 33% 98%;
-  --foreground: 232 29% 11%;
-  --card: 0 0% 100%;
-  --card-foreground: 232 29% 11%;
-  --muted: 236 29% 95%;
-  --muted-foreground: 240 7% 42%;
-  --border: 240 9% 88%;
-  --ring: 255 85% 58%;
-  --primary: 255 85% 56%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 240 17% 96%;
-  --secondary-foreground: 232 29% 11%;
-  --accent: 195 92% 48%;
-  --accent-foreground: 232 29% 11%;
-  --destructive: 351 86% 58%;
-  --destructive-foreground: 0 0% 100%;
-}
-
 * {
   border-color: hsl(var(--border));
 }
@@ -51,6 +32,7 @@
 html {
   scroll-behavior: smooth;
   background: hsl(var(--background));
+  color-scheme: dark;
 }
 
 body {
@@ -68,6 +50,31 @@ body {
 ::selection {
   background: rgba(124, 92, 255, 0.35);
   color: white;
+}
+
+/* ── Custom Dark Scrollbars ───────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d0d15;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 92, 255, 0.6);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) #0d0d15;
 }
 
 .glass-card {
@@ -98,9 +105,7 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
-/* ── Input: themed styles ─────────────────────────────────────────────────────
-   Handles text visibility in both dark and light modes.
-   ──────────────────────────────────────────────────────────────────────────── */
+/* ── Input & Select: themed styles ────────────────────────────────────────── */
 .nw-input {
   background-color: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.1);
@@ -115,36 +120,33 @@ body {
   border-color: rgba(255, 255, 255, 0.2);
 }
 
-/* Light theme overrides */
-.light .nw-input {
-  background-color: rgba(0, 0, 0, 0.05);
-  border-color: rgba(0, 0, 0, 0.12);
-  color: hsl(var(--foreground));
+/* ── Native Select Option Styling ──────────────────────────────────────────── */
+select {
+  color-scheme: dark;
 }
 
-.light .nw-input::placeholder {
-  color: hsl(var(--muted-foreground));
+select option {
+  background-color: #161622 !important;
+  color: #ffffff !important;
+  padding: 10px 14px;
 }
 
-.light .nw-input:focus {
-  border-color: rgba(0, 0, 0, 0.2);
+select option:hover,
+select option:focus,
+select option:checked {
+  background-color: #7c5cff !important;
+  color: #ffffff !important;
 }
 
-/* ── Browser autofill override ───────────────────────────────────────────────
-   Chrome/Safari replace bg + text color on autofilled inputs.
-   The only reliable cross-browser fix is the box-shadow inset trick.
-   ──────────────────────────────────────────────────────────────────────────── */
+/* ── Browser autofill override ─────────────────────────────────────────────── */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  /* Paint over Chrome's yellow/white autofill background */
   -webkit-box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.07) inset !important;
   box-shadow: 0 0 0 9999px rgba(255, 255, 255, 0.07) inset !important;
-  /* Keep text white */
   -webkit-text-fill-color: rgba(255, 255, 255, 0.95) !important;
   caret-color: white;
-  /* Smooth the transition so it doesn't flash */
   transition: background-color 99999s ease-in-out 0s;
 }
 

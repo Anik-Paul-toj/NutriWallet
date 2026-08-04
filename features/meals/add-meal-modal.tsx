@@ -282,10 +282,12 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
           <div className="relative">
             <select
               {...register("mealType")}
-              className="nw-input h-11 w-full appearance-none rounded-full pr-8 text-sm"
+              className="nw-input h-11 w-full appearance-none rounded-full px-4 pr-8 text-sm bg-[#161622] text-white"
             >
               {MEAL_TYPES.map((t) => (
-                <option key={t} value={t}>{t}</option>
+                <option key={t} value={t} className="bg-[#161622] text-white py-2">
+                  {t}
+                </option>
               ))}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" />

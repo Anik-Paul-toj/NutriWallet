@@ -1,43 +1,32 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-
-type Theme = "dark" | "light";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 
 type ThemeContextValue = {
-  theme: Theme;
-  resolvedTheme: Theme;
-  setTheme: (theme: Theme) => void;
+  theme: "dark";
+  resolvedTheme: "dark";
+  setTheme: (theme: "dark") => void;
   toggleTheme: () => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem("nutriwallet-theme") as Theme | null;
-    const systemPrefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-    const nextTheme = stored ?? (systemPrefersLight ? "light" : "dark");
-    setThemeState(nextTheme);
-  }, []);
-
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("light", theme === "light");
-    root.classList.toggle("dark", theme === "dark");
-    window.localStorage.setItem("nutriwallet-theme", theme);
-  }, [theme]);
+    root.classList.remove("light");
+    root.classList.add("dark");
+    window.localStorage.setItem("nutriwallet-theme", "dark");
+  }, []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
-      theme,
-      resolvedTheme: theme,
-      setTheme: setThemeState,
-      toggleTheme: () => setThemeState((current) => (current === "dark" ? "light" : "dark")),
+      theme: "dark",
+      resolvedTheme: "dark",
+      setTheme: () => {},
+      toggleTheme: () => {},
     }),
-    [theme],
+    [],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

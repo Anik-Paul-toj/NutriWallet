@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Menu, Search } from "lucide-react";
 import { SearchBar } from "@/components/search-bar";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/button";
 import { useUiStore } from "@/store/use-ui-store";
 
@@ -24,7 +23,6 @@ export function Header() {
           <Button variant="secondary" size="sm" className="hidden lg:inline-flex" leadingIcon={<Search className="h-4 w-4" />}>
             Search
           </Button>
-          <ThemeToggle />
         </div>
       </div>
     </header>

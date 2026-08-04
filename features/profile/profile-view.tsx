@@ -5,15 +5,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Bell, Check, CreditCard, Globe2, Loader2,
-  MoonStar, Pencil, Shield, Smartphone, X,
+  MoonStar, Pencil, Shield, Smartphone, X, LogOut,
 } from "lucide-react";
 
 import { GlassCard } from "@/components/glass-card";
 import { Input } from "@/components/input";
 import { Button } from "@/components/button";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Toggle } from "@/components/toggle";
 import { useAuthStore } from "@/store/use-auth-store";
+import { useAuth } from "@/hooks/use-auth";
 import { profileUpdateSchema, type ProfileUpdateSchema } from "@/lib/validations/auth";
 import type { PublicUser } from "@/types/auth";
 
@@ -123,8 +123,8 @@ function EditModal({
 
           {/* Budget */}
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-white/70">Monthly Budget ($)</label>
-            <Input type="number" placeholder="e.g. 500" {...register("monthlyBudget")} />
+            <label className="text-sm font-medium text-white/70">Monthly Budget (₹)</label>
+            <Input type="number" placeholder="e.g. 5000" {...register("monthlyBudget")} />
             {errors.monthlyBudget && <p className="text-xs text-rose-400">{errors.monthlyBudget.message}</p>}
           </div>
 
@@ -218,6 +218,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Reac
 
 export function ProfileView() {
   const { user, setUser } = useAuthStore();
+  const { logout, isLoading: isLoggingOut } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const [notifications, setNotifications] = useState(true);
   const [sync, setSync] = useState(true);
@@ -238,11 +239,22 @@ export function ProfileView() {
 
   return (
     <div className="space-y-6 px-4 py-4 md:px-6 lg:px-8 lg:py-8">
-      <div>
-        <div className="text-xs uppercase tracking-[0.3em] text-white/55">Profile</div>
-        <h1 className="mt-2 font-display text-4xl font-semibold text-white">
-          Your preferences, identity, and system controls
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="text-xs uppercase tracking-[0.3em] text-white/55">Profile</div>
+          <h1 className="mt-2 font-display text-4xl font-semibold text-white">
+            Your preferences, identity, and system controls
+          </h1>
+        </div>
+        <Button
+          variant="secondary"
+          className="border-rose-500/30 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200"
+          onClick={() => logout()}
+          disabled={isLoggingOut}
+          leadingIcon={isLoggingOut ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />}
+        >
+          {isLoggingOut ? "Logging out..." : "Log out"}
+        </Button>
       </div>
 
       <section className="grid gap-4 xl:grid-cols-[0.95fr_1.05fr]">
@@ -292,18 +304,26 @@ export function ProfileView() {
 
         <div className="grid gap-4">
           <GlassCard className="space-y-4">
-            <div className="text-xs uppercase tracking-[0.3em] text-white/55">Theme</div>
-            <p className="text-sm leading-6 text-white/72">
-              Switch between premium dark and light modes.
-            </p>
-            <ThemeToggle />
-          </GlassCard>
-          <GlassCard className="space-y-4">
             <div className="text-xs uppercase tracking-[0.3em] text-white/55">Preferences</div>
             <div className="grid gap-3">
               <Toggle checked={notifications} onCheckedChange={setNotifications} label="Smart notifications" />
               <Toggle checked={sync} onCheckedChange={setSync} label="Background sync" />
             </div>
+          </GlassCard>
+          <GlassCard className="space-y-4 border-rose-500/20 bg-rose-950/10">
+            <div className="text-xs uppercase tracking-[0.3em] text-rose-400">Account session</div>
+            <p className="text-sm leading-6 text-white/72">
+              End your active session securely. Your offline data remains saved locally on this device.
+            </p>
+            <Button
+              variant="secondary"
+              className="border-rose-500/30 text-rose-300 hover:bg-rose-500/20 hover:text-rose-100"
+              onClick={() => logout()}
+              disabled={isLoggingOut}
+              leadingIcon={isLoggingOut ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />}
+            >
+              {isLoggingOut ? "Logging out..." : "Log out of NutriWallet"}
+            </Button>
           </GlassCard>
         </div>
       </section>
@@ -318,9 +338,9 @@ export function ProfileView() {
         </GlassCard>
         <GlassCard className="space-y-3">
           <MoonStar className="h-5 w-5 text-violet-300" />
-          <div className="text-lg font-semibold text-white">Appearance</div>
+          <div className="text-lg font-semibold text-white">Dark Mode</div>
           <p className="text-sm leading-6 text-white/70">
-            The app preserves glass depth, gradient language, and contrast in both themes.
+            NutriWallet runs natively in dark mode with glass depth and contrast.
           </p>
         </GlassCard>
         <GlassCard className="space-y-3">
@@ -332,13 +352,14 @@ export function ProfileView() {
         </GlassCard>
       </section>
 
-      <Button
-        onClick={() => setEditOpen(true)}
-        className="w-full md:w-auto"
-        leadingIcon={<Pencil size={15} />}
-      >
-        Edit goals &amp; profile
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          onClick={() => setEditOpen(true)}
+          leadingIcon={<Pencil size={15} />}
+        >
+          Edit goals &amp; profile
+        </Button>
+      </div>
 
       {editOpen && (
         <EditModal

@@ -3,6 +3,7 @@ import type { ChartPoint, Goal, Insight, Meal, Metric, NavigationItem } from "@/
 export const navigationItems: NavigationItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: "layout-dashboard" },
   { label: "Meals", href: "/meals", icon: "salad" },
+  { label: "Progress", href: "/progress", icon: "trending-up" },
   { label: "Goals", href: "/goals", icon: "target" },
   { label: "Profile", href: "/profile", icon: "user-round" },
   { label: "Settings", href: "/settings", icon: "settings" },

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Menu, Salad, Settings, Target, UserRound, X } from "lucide-react";
+import { LayoutDashboard, Salad, Settings, Target, TrendingUp, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { navigationItems } from "@/lib/mock-data";
 import { useUiStore } from "@/store/use-ui-store";
@@ -10,6 +10,7 @@ import { useUiStore } from "@/store/use-ui-store";
 const iconMap = {
   "layout-dashboard": LayoutDashboard,
   salad: Salad,
+  "trending-up": TrendingUp,
   target: Target,
   "user-round": UserRound,
   settings: Settings,
@@ -41,7 +42,7 @@ export function Sidebar() {
                   active ? "bg-white/12 text-white shadow-glow" : "text-white/70 hover:bg-white/7 hover:text-white",
                 )}
               >
-                <Icon className="h-4 w-4" />
+                {Icon && <Icon className="h-4 w-4" />}
                 {item.label}
               </Link>
             );
@@ -73,7 +74,7 @@ export function Sidebar() {
                       active ? "bg-white/12 text-white" : "text-white/70 hover:bg-white/7 hover:text-white",
                     )}
                   >
-                    <Icon className="h-4 w-4" />
+                    {Icon && <Icon className="h-4 w-4" />}
                     {item.label}
                   </Link>
                 );

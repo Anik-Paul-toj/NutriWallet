@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Salad, Settings, Target, UserRound } from "lucide-react";
+import { LayoutDashboard, Salad, Settings, Target, TrendingUp, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/dashboard", label: "Home",     icon: LayoutDashboard },
   { href: "/meals",     label: "Meals",    icon: Salad },
+  { href: "/progress",  label: "Progress", icon: TrendingUp },
   { href: "/goals",     label: "Goals",    icon: Target },
   { href: "/profile",   label: "Profile",  icon: UserRound },
-  { href: "/settings",  label: "Settings", icon: Settings },
 ];
 
 export function BottomNavigation() {

@@ -6,21 +6,22 @@
  * Add Meal flow:
  *   1. Search food database
  *   2. Select food → auto-populate nutrition preview
- *   3. Enter weight (g) → live nutrition recalculation
+ *   3. Intelligent Measurement input (g, ml, piece, slice, bowl, etc.) → auto converts to grams
  *   4. Enter price paid (₹)
  *   5. Choose meal type + optional time
  *   6. Save → API call → Zustand update → dashboard refreshes
  */
 
 import { useState, useMemo } from "react";
-import { useForm } from "react-hook-form";import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Check, ChevronDown, Loader2, Search, X, ArrowLeft,
 } from "lucide-react";
 
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
-import { GlassCard } from "@/components/glass-card";
+import { MeasurementInput } from "@/components/measurement-input";
 import { useFoodSearch } from "@/hooks/use-foods";
 import { useMealMutations } from "@/hooks/use-meals";
 import { createMealFormSchema, type CreateMealFormSchema } from "@/lib/validations/meal";
@@ -78,7 +79,7 @@ function FoodSearchStep({
         <Input
           autoFocus
           type="search"
-          placeholder="Chicken, Rice, Paneer, Banana…"
+          placeholder="Chicken, Rice, Paneer, Banana, Egg…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="pl-10 pr-10"
@@ -95,7 +96,7 @@ function FoodSearchStep({
       </div>
 
       {/* Results */}
-      <div className="space-y-2 pr-1">
+      <div className="space-y-2 pr-1 max-h-72 overflow-y-auto">
         {isSearching ? (
           <div className="flex items-center justify-center py-8 text-white/40">
             <Loader2 size={18} className="animate-spin mr-2" /> Searching…
@@ -131,7 +132,7 @@ function FoodSearchStep({
           ))
         ) : (
           <div className="py-8 text-center text-sm text-white/35">
-            Type to search 12+ foods in the database
+            Type to search 130+ foods in the master database
           </div>
         )}
       </div>
@@ -147,14 +148,15 @@ interface AddMealModalProps {
 
 export function AddMealModal({ onClose }: AddMealModalProps) {
   const [selectedFood, setSelectedFood] = useState<Food | null>(null);
+  const [quantity, setQuantity] = useState<number | undefined>(undefined);
   const [serverError, setServerError] = useState<string | null>(null);
   const { createMeal } = useMealMutations();
 
   const {
     register,
     handleSubmit,
-    watch,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<CreateMealFormSchema>({
     resolver: zodResolver(createMealFormSchema),
@@ -169,7 +171,7 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
 
   const weightValue = watch("weight");
 
-  // Live nutrition preview — recalculates on every weight keystroke
+  // Live nutrition preview recalculates automatically
   const preview = useMemo(
     () => previewNutrition(selectedFood?.nutritionPer100g, Number(weightValue) || 0),
     [selectedFood, weightValue],
@@ -177,6 +179,12 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
 
   function handleFoodSelect(food: Food) {
     setSelectedFood(food);
+    setQuantity(undefined);
+  }
+
+  function handleMeasurementChange(newQty: number, calculatedGrams: number) {
+    setQuantity(newQty);
+    setValue("weight", calculatedGrams, { shouldValidate: true });
   }
 
   async function onSubmit(data: CreateMealFormSchema) {
@@ -190,8 +198,6 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
     }
   }
 
-  // ── Step 1: Food search ──────────────────────────────────────────────────
-
   if (!selectedFood) {
     return (
       <div className="space-y-2">
@@ -202,8 +208,6 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
       </div>
     );
   }
-
-  // ── Step 2: Weight + price + meal type ───────────────────────────────────
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
@@ -229,37 +233,13 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
         </button>
       </div>
 
-      {/* Weight + Price */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label className="text-sm font-medium text-white/70">
-            Weight ({selectedFood.unit === "ml" ? "ml" : "g"}) *
-          </label>
-          <Input
-            type="number"
-            step="1"
-            placeholder={`e.g. ${selectedFood.defaultServing}`}
-            autoFocus
-            {...register("weight")}
-          />
-          {errors.weight && (
-            <p className="text-xs text-rose-400">{errors.weight.message}</p>
-          )}
-              {selectedFood.servingOptions && selectedFood.servingOptions.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {selectedFood.servingOptions.map((opt) => (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      onClick={() => setValue("weight", opt.grams, { shouldValidate: true })}
-                      className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white/60 transition hover:bg-white/10 hover:text-white/80"
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-        </div>
+      {/* Intelligent Measurement Input + Price Paid */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <MeasurementInput
+          food={selectedFood}
+          value={quantity}
+          onChange={handleMeasurementChange}
+        />
 
         <div className="space-y-1.5">
           <label className="text-sm font-medium text-white/70">Price Paid (₹) *</label>
@@ -307,7 +287,7 @@ export function AddMealModal({ onClose }: AddMealModalProps) {
       {Number(weightValue) > 0 && (
         <div className="space-y-2">
           <div className="text-xs uppercase tracking-[0.3em] text-white/50">
-            Nutrition for {weightValue}{selectedFood.unit === "ml" ? "ml" : "g"}
+            Nutrition Preview ({weightValue}g)
           </div>
           <div className="grid grid-cols-5 gap-2">
             <NutriTile label="Cal"     value={preview.calories} unit="kcal"  accent="violet" />

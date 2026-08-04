@@ -5,6 +5,27 @@
  * All nutritional values are per 100g unless specified otherwise.
  */
 
+// ─── Measurement Data ──────────────────────────────────────────────────────────
+
+export type MeasurementType =
+  | "grams"
+  | "ml"
+  | "piece"
+  | "slice"
+  | "cup"
+  | "bowl"
+  | "plate"
+  | "packet"
+  | "tablespoon"
+  | "teaspoon";
+
+export interface FoodMeasurement {
+  type: MeasurementType;
+  averageWeight?: number;
+  displayUnit?: string;
+  portionOptions?: (number | { label: string; grams: number })[];
+}
+
 // ─── Nutrition Data ───────────────────────────────────────────────────────────
 
 export interface NutritionPer100g {
@@ -51,6 +72,7 @@ export interface Food {
   nutritionPer100g: NutritionPer100g;
   defaultServing: number;       // in the unit specified above
   servingOptions?: ServingOption[]; // pre-defined serving size shortcuts
+  measurement?: FoodMeasurement;  // intelligent measurement definition
   image?: string;
   categoryColor?: string;       // optional hex color override for category badge
   trackCost?: boolean;          // whether to track cost for this food (default: true)
@@ -94,6 +116,7 @@ export interface CreateFoodInput {
   nutritionPer100g: NutritionPer100g;
   defaultServing: number;
   servingOptions?: ServingOption[];
+  measurement?: FoodMeasurement;
   image?: string;
   categoryColor?: string;
   trackCost?: boolean;
@@ -110,6 +133,7 @@ export interface UpdateFoodInput {
   nutritionPer100g?: Partial<NutritionPer100g>;
   defaultServing?: number;
   servingOptions?: ServingOption[];
+  measurement?: FoodMeasurement;
   image?: string;
   categoryColor?: string;
   trackCost?: boolean;

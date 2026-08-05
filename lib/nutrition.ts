@@ -1,102 +1,96 @@
 /**
  * lib/nutrition.ts
  *
- * Pure, memoizable nutrition & intelligent measurement conversion utilities.
- * Safe to use on both client and server.
+ * Core calculations for calories, macros, unit conversions, food costs, and daily summary.
+ * Single source of truth for nutrition derivation across NutriWallet.
  */
 
-import type { Food, FoodMeasurement, NutritionPer100g } from "@/types/food";
-import type { CalculatedNutrition, DailySummary, MealLog } from "@/types/meal";
+import type { Food, FoodMeasurement, FoodCategory, FoodUnit } from "@/types/food";
+import type { MealLog, CalculatedNutrition, DailySummary } from "@/types/meal";
 import type { DailyGoals } from "@/types/auth";
 
-// ─── Measurement Conversion ──────────────────────────────────────────────────
+// ─── Nutrition per 100g structure ─────────────────────────────────────────────
 
-/**
- * Converts any non-weight quantity into total equivalent grams (or ml).
- *
- * Examples:
- *   2 Eggs (50g avg) -> 100g
- *   2 Bananas (120g avg) -> 240g
- *   3 Slices Bread (30g avg) -> 90g
- *   1 Bowl Chicken Biryani (300g avg) -> 300g
- */
+export interface NutritionPer100g {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+}
+
+// ─── Single-food weight calculation ──────────────────────────────────────────
+
+export function calculateNutrition(
+  per100g: NutritionPer100g,
+  weightGrams: number,
+): CalculatedNutrition {
+  const factor = Math.max(0, weightGrams) / 100;
+  return {
+    calories: Math.round(per100g.calories * factor),
+    protein:  round2(per100g.protein * factor),
+    carbs:    round2(per100g.carbs   * factor),
+    fat:      round2(per100g.fat     * factor),
+    fiber:    round2(per100g.fiber   * factor),
+  };
+}
+
+// ─── Intelligent Measurement System helper ───────────────────────────────────
+
 export function convertMeasurementToGrams(
   quantity: number,
-  measurement?: FoodMeasurement,
-  fallbackUnit?: string,
+  measurement: Partial<FoodMeasurement> | undefined,
+  unit: string | undefined,
   defaultServing: number = 100,
 ): number {
   if (quantity <= 0) return 0;
 
-  const mType = (measurement?.type || fallbackUnit || "grams").toLowerCase();
+  const mType = (measurement?.type || unit || "grams").toLowerCase();
 
-  // If already weight or volume in grams/ml
   if (mType === "grams" || mType === "g" || mType === "ml") {
-    return quantity;
+    return Math.round(quantity);
   }
 
-  // Use averageWeight from measurement object if provided
+  // Check custom portion options first if available
+  if (measurement?.portionOptions && measurement.portionOptions.length > 0) {
+    const matched = measurement.portionOptions.find((opt) => typeof opt !== "number" && opt.grams > 0);
+    if (matched && typeof matched !== "number") {
+      return Math.round(matched.grams * quantity);
+    }
+  }
+
+  // Check averageWeight defined on measurement
   if (measurement?.averageWeight && measurement.averageWeight > 0) {
-    return Math.round(quantity * measurement.averageWeight * 10) / 10;
+    return Math.round(measurement.averageWeight * quantity);
   }
 
-  // Default portion weights by unit type if averageWeight is missing
-  const defaultWeights: Record<string, number> = {
-    piece: defaultServing > 0 && defaultServing < 500 ? defaultServing : 50,
+  // Smart unit weight fallbacks
+  const unitWeights: Record<string, number> = {
+    piece: 50,
     slice: 30,
     cup: 150,
     bowl: 250,
     plate: 350,
-    packet: 70,
+    packet: 100,
     tablespoon: 15,
     tbsp: 15,
     teaspoon: 5,
     tsp: 5,
   };
 
-  const avgW = defaultWeights[mType] || defaultServing || 100;
-  return Math.round(quantity * avgW * 10) / 10;
+  const avg = unitWeights[mType] || defaultServing || 50;
+  return Math.round(avg * quantity);
 }
 
-/**
- * Calculates serving weight in grams for a given Food object and user quantity.
- */
-export function calculateServingWeight(quantity: number, food: Partial<Food>): number {
-  return convertMeasurementToGrams(
-    quantity,
-    food.measurement,
-    food.unit,
-    food.defaultServing ?? 100,
-  );
-}
-
-/**
- * Calculates estimated food cost based on price paid or rate per 100g.
- */
-export function calculateFoodCost(pricePaid: number, weightInGrams: number): number {
-  if (pricePaid > 0) return Math.round(pricePaid * 100) / 100;
+export function calculateFoodCost(food: any, weightGrams: number): number {
+  if (!food || weightGrams <= 0) return 0;
+  if (food.pricePer100g && food.pricePer100g > 0) {
+    return round2((food.pricePer100g * weightGrams) / 100);
+  }
+  if (food.pricePerServing && food.pricePerServing > 0 && food.defaultServing) {
+    return round2((food.pricePerServing * weightGrams) / food.defaultServing);
+  }
   return 0;
-}
-
-// ─── Core Nutrition formula ────────────────────────────────────────────────────
-
-/**
- * Calculates nutrition for a given weight of food.
- *
- * Formula: (nutrient_per_100g × weight_g) / 100
- */
-export function calculateNutrition(
-  per100g: NutritionPer100g,
-  weightGrams: number,
-): CalculatedNutrition {
-  const factor = weightGrams / 100;
-  return {
-    calories: round2(per100g.calories * factor),
-    protein:  round2(per100g.protein  * factor),
-    carbs:    round2(per100g.carbs    * factor),
-    fat:      round2(per100g.fat      * factor),
-    fiber:    round2(per100g.fiber    * factor),
-  };
 }
 
 // ─── Daily summary builder ────────────────────────────────────────────────────
@@ -109,17 +103,15 @@ export function buildDailySummary(
 ): DailySummary {
   const totals = meals.reduce(
     (acc, meal) => ({
-      calories: acc.calories + meal.calculated.calories,
-      protein:  acc.protein  + meal.calculated.protein,
-      carbs:    acc.carbs    + meal.calculated.carbs,
-      fat:      acc.fat      + meal.calculated.fat,
-      fiber:    acc.fiber    + meal.calculated.fiber,
-      cost:     acc.cost     + meal.pricePaid,
+      calories: acc.calories + (meal.totalCalories ?? meal.calculated?.calories ?? 0),
+      protein:  acc.protein  + (meal.totalProtein  ?? meal.calculated?.protein  ?? 0),
+      carbs:    acc.carbs    + (meal.totalCarbs    ?? meal.calculated?.carbs    ?? 0),
+      fat:      acc.fat      + (meal.totalFat      ?? meal.calculated?.fat      ?? 0),
+      fiber:    acc.fiber    + (meal.totalFiber    ?? meal.calculated?.fiber    ?? 0),
+      cost:     acc.cost     + (meal.totalCost     ?? meal.pricePaid            ?? 0),
     }),
     { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, cost: 0 },
   );
-
-  const waterGoalMl = goals.water ?? 2500;
 
   return {
     date,

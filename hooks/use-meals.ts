@@ -24,7 +24,7 @@ import {
 
 import { useAuthStore } from "@/store/use-auth-store";
 import { useMealStore } from "@/store/use-meal-store";
-import { todayDate } from "@/lib/nutrition";
+import { todayDate, buildDailySummary } from "@/lib/nutrition";
 import type {
   MealLog,
   MealItem,
@@ -51,7 +51,7 @@ export const mealKeys = {
 async function fetchDailySummary(date: string): Promise<DailySummaryResponse> {
   if (typeof navigator !== "undefined" && navigator.onLine) {
     try {
-      const res = await fetch(`/api/summary?date=${date}`, { credentials: "include" });
+      const res = await fetch(`/api/daily-summary?date=${date}`, { credentials: "include" });
       if (res.ok) {
         const data = (await res.json()) as DailySummaryResponse;
         if (data.summary) {
@@ -64,12 +64,16 @@ async function fetchDailySummary(date: string): Promise<DailySummaryResponse> {
     }
   }
 
-  const cachedSummary = await getCachedSummary(date);
   const cachedMeals = await getCachedMeals(date);
+  const user = useAuthStore.getState().user;
+  const goals = user?.dailyGoals ?? { calories: 2400, protein: 130, carbs: 250, fat: 65, fiber: 25, water: 2500 };
+  const dailyBudget = user?.dailyBudget ?? 200;
+
+  const summary = buildDailySummary(cachedMeals, goals, dailyBudget, date);
 
   return {
     success: true,
-    summary: cachedSummary || undefined,
+    summary,
     meals: cachedMeals,
   };
 }
@@ -100,7 +104,7 @@ export function useDailySummary(date = todayDate()) {
     queryKey: mealKeys.summary(date),
     queryFn: () => fetchDailySummary(date),
     placeholderData: keepPreviousData,
-    staleTime: 60 * 1000,
+    staleTime: 10 * 1000,
   });
 
   useEffect(() => {
@@ -119,7 +123,7 @@ export function useMeals(date = todayDate()) {
     queryKey: mealKeys.list(date),
     queryFn: () => fetchMeals(date),
     placeholderData: keepPreviousData,
-    staleTime: 60 * 1000,
+    staleTime: 10 * 1000,
   });
 
   useEffect(() => {
@@ -150,6 +154,7 @@ export function useMealMutations() {
     qc.invalidateQueries({ queryKey: mealKeys.summary(date) });
     qc.invalidateQueries({ queryKey: mealKeys.list(date) });
     qc.invalidateQueries({ queryKey: ["analytics"] });
+    qc.invalidateQueries({ queryKey: ["progress"] });
   }
 
   async function createOfflineMealLog(input: CreateMealInput): Promise<MealLog> {

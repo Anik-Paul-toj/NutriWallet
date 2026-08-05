@@ -11,7 +11,7 @@ import { Modal } from "@/components/modal";
 import { formatNumber } from "@/lib/format";
 import { useAuthStore } from "@/store/use-auth-store";
 import { useMealStore, selectDailySummary, selectTodayMeals, selectAddMealOpen } from "@/store/use-meal-store";
-import { useDailySummary, useMealMutations } from "@/hooks/use-meals";
+import { useDailySummary, useMeals, useMealMutations } from "@/hooks/use-meals";
 import { AddMealModal } from "@/features/meals/add-meal-modal";
 import { todayDate } from "@/lib/nutrition";
 import type { MealLog } from "@/types/meal";
@@ -111,7 +111,8 @@ export function DashboardView() {
 
   const [editMeal, setEditMeal] = useState<MealLog | null>(null);
 
-  // Load today's summary on mount — hydrates Zustand automatically
+  // Load today's meals and daily summary on mount — single source of truth
+  useMeals(todayDate());
   useDailySummary(todayDate());
 
   if (!user) {
@@ -147,7 +148,7 @@ export function DashboardView() {
     },
     {
       label: "Meals Today",
-      value: String(summary?.mealsCount ?? 0),
+      value: String(meals.length),
       delta: `${meals.length} logged`,
       tone: "amber" as const,
     },

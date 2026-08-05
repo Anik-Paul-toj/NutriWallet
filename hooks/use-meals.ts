@@ -1,20 +1,19 @@
-"use client";
-
 /**
  * hooks/use-meals.ts
  *
- * TanStack Query hooks for meal CRUD with full offline IndexedDB caching,
- * toast feedback notifications, and automatic offline queue synchronization.
+ * Client-side React Query & Zustand hooks for Multi-Item Meal operations:
+ * - useDailySummary  : fetch & store today's aggregated summary
+ * - useMeals         : list user's meals for a date
+ * - useMealMutations : create / update / duplicate / delete multi-item meals
  */
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMealStore } from "@/store/use-meal-store";
-import { useAuthStore } from "@/store/use-auth-store";
+"use client";
+
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useToast } from "@/providers/toast-provider";
-import { todayDate, buildDailySummary, calculateNutrition } from "@/lib/nutrition";
 import {
   getCachedMeals,
-  saveCachedMeals,
   saveCachedMeal,
   deleteCachedMeal,
   getCachedSummary,
@@ -22,134 +21,129 @@ import {
   enqueueOfflineAction,
   getCachedFoods,
 } from "@/lib/idb";
+
+import { useAuthStore } from "@/store/use-auth-store";
+import { useMealStore } from "@/store/use-meal-store";
+import { todayDate } from "@/lib/nutrition";
 import type {
-  MealLog, DailySummary,
-  MealsResponse, MealResponse, DailySummaryResponse,
-  CreateMealInput, UpdateMealInput,
+  MealLog,
+  MealItem,
+  DailySummary,
+  CreateMealInput,
+  UpdateMealInput,
+  MealResponse,
+  MealsResponse,
+  DailySummaryResponse,
 } from "@/types/meal";
-import type { Food } from "@/types/food";
+import type { Food, FoodCategory, FoodUnit } from "@/types/food";
 
 // ─── Query keys ───────────────────────────────────────────────────────────────
 
 export const mealKeys = {
-  summary: (date: string) => ["daily-summary", date] as const,
-  list:    (date: string) => ["meals", date]          as const,
-  detail:  (id: string)   => ["meals", "detail", id]  as const,
+  all:     ["meals"]                  as const,
+  summary: (date: string)             => ["meals", "summary", date] as const,
+  list:    (date: string)             => ["meals", "list",    date] as const,
+  detail:  (id: string)               => ["meals", "detail",  id]   as const,
 };
 
-// ─── useDailySummary ──────────────────────────────────────────────────────────
+// ─── Fetch helpers ────────────────────────────────────────────────────────────
 
-export function useDailySummary(date: string = todayDate()) {
-  const hydrate   = useMealStore((s) => s.hydrate);
-  const setStatus = useMealStore((s) => s.setStatus);
+async function fetchDailySummary(date: string): Promise<DailySummaryResponse> {
+  if (typeof navigator !== "undefined" && navigator.onLine) {
+    try {
+      const res = await fetch(`/api/summary?date=${date}`, { credentials: "include" });
+      if (res.ok) {
+        const data = (await res.json()) as DailySummaryResponse;
+        if (data.summary) {
+          await saveCachedSummary(data.summary);
+        }
+        return data;
+      }
+    } catch (netErr) {
+      console.warn("Fetch summary online failed, using IndexedDB fallback", netErr);
+    }
+  }
 
-  return useQuery({
+  const cachedSummary = await getCachedSummary(date);
+  const cachedMeals = await getCachedMeals(date);
+
+  return {
+    success: true,
+    summary: cachedSummary || undefined,
+    meals: cachedMeals,
+  };
+}
+
+async function fetchMeals(date: string): Promise<MealsResponse> {
+  if (typeof navigator !== "undefined" && navigator.onLine) {
+    try {
+      const res = await fetch(`/api/meals?date=${date}`, { credentials: "include" });
+      if (res.ok) {
+        const data = (await res.json()) as MealsResponse;
+        return data;
+      }
+    } catch (netErr) {
+      console.warn("Fetch meals online failed, using IndexedDB fallback", netErr);
+    }
+  }
+
+  const cached = await getCachedMeals(date);
+  return { success: true, meals: cached, total: cached.length };
+}
+
+// ─── Hooks ────────────────────────────────────────────────────────────────────
+
+export function useDailySummary(date = todayDate()) {
+  const setSummary = useMealStore((s) => s.setSummary);
+
+  const query = useQuery({
     queryKey: mealKeys.summary(date),
-    queryFn: async (): Promise<{ summary: DailySummary; meals: MealLog[] }> => {
-      setStatus("loading");
-
-      if (typeof navigator !== "undefined" && navigator.onLine) {
-        try {
-          const res = await fetch(`/api/daily-summary?date=${date}`, { credentials: "include" });
-          if (res.ok) {
-            const data = (await res.json()) as DailySummaryResponse;
-            if (data.success && data.summary) {
-              await saveCachedSummary(data.summary);
-              if (data.meals) {
-                await saveCachedMeals(data.meals);
-              }
-              hydrate(data.meals ?? [], data.summary);
-              return { summary: data.summary, meals: data.meals ?? [] };
-            }
-          }
-        } catch (netErr) {
-          console.warn("Network request failed, falling back to IndexedDB:", netErr);
-        }
-      }
-
-      // Offline / network fallback
-      const cachedMeals = await getCachedMeals(date);
-      let cachedSummary = await getCachedSummary(date);
-
-      if (!cachedSummary && cachedMeals.length > 0) {
-        const userState = useAuthStore.getState().user;
-        const goals = userState?.dailyGoals ?? { calories: 2000, protein: 150, carbs: 250, fat: 65, fiber: 25, water: 2500 };
-        const budget = userState?.dailyBudget ?? 0;
-        cachedSummary = buildDailySummary(cachedMeals, goals, budget, date);
-      }
-
-      if (cachedSummary) {
-        hydrate(cachedMeals, cachedSummary);
-        return { summary: cachedSummary, meals: cachedMeals };
-      }
-
-      const fallbackSummary: DailySummary = {
-        date,
-        mealsCount: 0,
-        totalCalories: 0,
-        totalProtein: 0,
-        totalCarbs: 0,
-        totalFat: 0,
-        totalFiber: 0,
-        totalCost: 0,
-        remainingCalories: 2000,
-        remainingProtein: 150,
-        remainingCarbs: 250,
-        remainingFat: 65,
-        remainingFiber: 25,
-        remainingBudget: 0,
-        caloriesProgress: 0,
-        proteinProgress: 0,
-        carbsProgress: 0,
-        fatProgress: 0,
-        fiberProgress: 0,
-        budgetProgress: 0,
-      };
-
-      hydrate([], fallbackSummary);
-      return { summary: fallbackSummary, meals: [] };
-    },
-    staleTime: 30_000,
-    refetchOnWindowFocus: true,
+    queryFn: () => fetchDailySummary(date),
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
   });
+
+  useEffect(() => {
+    if (query.data?.summary) {
+      setSummary(query.data.summary);
+    }
+  }, [query.data, setSummary]);
+
+  return query;
 }
 
-// ─── useMeals ─────────────────────────────────────────────────────────────────
+export function useMeals(date = todayDate()) {
+  const setMeals = useMealStore((s) => s.setMeals);
 
-export function useMeals(date: string = todayDate()) {
-  return useQuery({
+  const query = useQuery({
     queryKey: mealKeys.list(date),
-    queryFn: async (): Promise<MealLog[]> => {
-      if (typeof navigator !== "undefined" && navigator.onLine) {
-        try {
-          const res = await fetch(`/api/meals?date=${date}`, { credentials: "include" });
-          if (res.ok) {
-            const data = (await res.json()) as MealsResponse;
-            if (data.meals) {
-              await saveCachedMeals(data.meals);
-              return data.meals;
-            }
-          }
-        } catch (netErr) {
-          console.warn("Fetch meals failed, reading IndexedDB fallback", netErr);
-        }
-      }
-      return await getCachedMeals(date);
-    },
-    staleTime: 30_000,
+    queryFn: () => fetchMeals(date),
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
   });
+
+  useEffect(() => {
+    if (query.data?.meals) {
+      setMeals(query.data.meals);
+    }
+  }, [query.data, setMeals]);
+
+  return query;
 }
 
-// ─── useMealMutations ─────────────────────────────────────────────────────────
+// ─── Mutations ────────────────────────────────────────────────────────────────
 
 export function useMealMutations() {
-  const qc          = useQueryClient();
-  const user        = useAuthStore((s) => s.user);
-  const toast       = useToast();
-  const { addMeal, updateMeal, removeMeal } = useMealStore();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const user = useAuthStore((s) => s.user);
 
-  const goals       = user?.dailyGoals   ?? { calories: 2000, protein: 150, carbs: 250, fat: 65, fiber: 25, water: 2500 };
-  const dailyBudget = user?.dailyBudget  ?? 0;
+  const addMeal    = useMealStore((s) => s.addMeal);
+  const updateMealStore = useMealStore((s) => s.updateMeal);
+  const removeMeal = useMealStore((s) => s.removeMeal);
+
+  const goals       = user?.dailyGoals   ?? { calories: 2400, protein: 130, carbs: 250, fat: 65, fiber: 25, water: 2500 };
+  const dailyBudget = user?.dailyBudget  ?? 200;
   const date        = todayDate();
 
   function invalidate() {
@@ -159,38 +153,51 @@ export function useMealMutations() {
   }
 
   async function createOfflineMealLog(input: CreateMealInput): Promise<MealLog> {
-    const cachedFoods = await getCachedFoods();
-    const foodItem = cachedFoods.find((f) => f.id === input.foodId);
-    
-    const fallbackFood: Food = foodItem || {
-      id: input.foodId,
-      name: "Logged Item",
-      brand: "",
-      category: "Snacks",
-      unit: "g",
-      nutritionPer100g: { calories: 150, protein: 10, carbs: 20, fat: 5, fiber: 2 },
-      defaultServing: 100,
-      isCustom: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    const calculated = calculateNutrition(fallbackFood.nutritionPer100g, input.weight);
     const offlineId = `off_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const now = new Date().toISOString();
+
+    const items: MealItem[] = input.items as MealItem[];
+    const totalCalories = items.reduce((s, i) => s + (i.nutrition?.calories || 0), 0);
+    const totalProtein  = items.reduce((s, i) => s + (i.nutrition?.protein  || 0), 0);
+    const totalCarbs    = items.reduce((s, i) => s + (i.nutrition?.carbs    || 0), 0);
+    const totalFat      = items.reduce((s, i) => s + (i.nutrition?.fat      || 0), 0);
+    const totalFiber    = items.reduce((s, i) => s + (i.nutrition?.fiber    || 0), 0);
+    const totalCost     = items.reduce((s, i) => s + (i.pricePaid           || 0), 0);
+
+    const firstItem = items[0];
+    const fallbackFood: Partial<Food> = {
+      id: firstItem?.foodId || "local_food",
+      name: firstItem?.foodName || "Logged Meal",
+      emoji: firstItem?.emoji || "🍽️",
+      category: (firstItem?.category as FoodCategory) || "Protein",
+      unit: (firstItem?.unit as FoodUnit) || "g",
+      nutritionPer100g: firstItem?.nutrition || { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
+      defaultServing: 100,
+    };
 
     return {
       id: offlineId,
       userId: user?.id ?? "local_user",
-      food: fallbackFood,
-      foodId: input.foodId,
-      weight: input.weight,
-      pricePaid: input.pricePaid,
       mealType: input.mealType,
+      mealName: input.mealName,
       date: input.date ?? todayDate(),
       time: input.time ?? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false }),
-      calculated,
       notes: input.notes,
+      items,
+      totalCalories,
+      totalProtein,
+      totalCarbs,
+      totalFat,
+      totalFiber,
+      totalCost,
+
+      // Legacy fallback properties
+      food: fallbackFood,
+      foodId: firstItem?.foodId || "local_food",
+      weight: items.reduce((s, i) => s + (i.calculatedWeight || 0), 0),
+      pricePaid: totalCost,
+      calculated: { calories: totalCalories, protein: totalProtein, carbs: totalCarbs, fat: totalFat, fiber: totalFiber },
+
       createdAt: now,
       updatedAt: now,
     };
@@ -231,7 +238,7 @@ export function useMealMutations() {
     onSuccess: (meal) => {
       addMeal(meal, goals, dailyBudget);
       invalidate();
-      toast.success(`${meal.food?.name || "Meal"} logged successfully!`, "Meal Logged");
+      toast.success(`${meal.mealType || "Meal"} logged successfully!`, "Meal Saved");
     },
     onError: (err: any) => {
       toast.error(err?.message || "Failed to log meal.", "Error");
@@ -265,34 +272,38 @@ export function useMealMutations() {
       const currentMeals = await getCachedMeals(date);
       const existing = currentMeals.find((m) => m.id === id);
 
-      const weight = input.weight ?? existing?.weight ?? 100;
-      const food: Food = existing?.food ?? {
-        id: "unknown",
-        name: "Meal Item",
-        brand: "",
-        category: "Snacks",
-        unit: "g",
-        nutritionPer100g: { calories: 150, protein: 10, carbs: 20, fat: 5, fiber: 2 },
-        defaultServing: 100,
-        isCustom: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      const calculated = calculateNutrition(food.nutritionPer100g, weight);
+      const items: MealItem[] = (input.items as MealItem[]) || existing?.items || [];
+      const totalCalories = items.reduce((s, i) => s + (i.nutrition?.calories || 0), 0);
+      const totalProtein  = items.reduce((s, i) => s + (i.nutrition?.protein  || 0), 0);
+      const totalCarbs    = items.reduce((s, i) => s + (i.nutrition?.carbs    || 0), 0);
+      const totalFat      = items.reduce((s, i) => s + (i.nutrition?.fat      || 0), 0);
+      const totalFiber    = items.reduce((s, i) => s + (i.nutrition?.fiber    || 0), 0);
+      const totalCost     = items.reduce((s, i) => s + (i.pricePaid           || 0), 0);
+
       const now = new Date().toISOString();
 
       const updatedMeal: MealLog = {
         id,
         userId: user?.id ?? "local_user",
-        food,
-        foodId: existing?.foodId ?? food.id,
-        weight,
-        pricePaid: input.pricePaid ?? existing?.pricePaid ?? 0,
-        mealType: input.mealType ?? existing?.mealType ?? "Snack",
+        mealType: input.mealType ?? existing?.mealType ?? "Lunch",
+        mealName: input.mealName ?? existing?.mealName,
         date: input.date ?? existing?.date ?? todayDate(),
         time: input.time ?? existing?.time ?? "12:00",
-        calculated,
         notes: input.notes !== undefined ? input.notes : existing?.notes,
+        items,
+        totalCalories,
+        totalProtein,
+        totalCarbs,
+        totalFat,
+        totalFiber,
+        totalCost,
+
+        food: existing?.food,
+        foodId: existing?.foodId || "local_food",
+        weight: items.reduce((s, i) => s + (i.calculatedWeight || 0), 0),
+        pricePaid: totalCost,
+        calculated: { calories: totalCalories, protein: totalProtein, carbs: totalCarbs, fat: totalFat, fiber: totalFiber },
+
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       };
@@ -306,9 +317,9 @@ export function useMealMutations() {
       return updatedMeal;
     },
     onSuccess: (meal) => {
-      updateMeal(meal, goals, dailyBudget);
+      updateMealStore(meal, goals, dailyBudget);
       invalidate();
-      toast.success(`${meal.food?.name || "Meal"} updated!`, "Meal Updated");
+      toast.success(`${meal.mealType || "Meal"} updated!`, "Meal Updated");
     },
     onError: (err: any) => {
       toast.error(err?.message || "Failed to update meal.", "Error");
@@ -320,20 +331,30 @@ export function useMealMutations() {
   const duplicateMeal = useMutation({
     mutationFn: async (meal: MealLog): Promise<MealLog> => {
       const input: CreateMealInput = {
-        foodId:    meal.foodId,
-        weight:    meal.weight,
-        pricePaid: meal.pricePaid,
-        mealType:  meal.mealType,
-        date:      todayDate(),
-        time:      meal.time,
-        notes:     meal.notes,
+        mealType: meal.mealType,
+        mealName: meal.mealName ? `${meal.mealName} (Copy)` : undefined,
+        date: todayDate(),
+        time: meal.time,
+        notes: meal.notes,
+        items: meal.items.map((i) => ({
+          foodId: i.foodId,
+          foodName: i.foodName,
+          emoji: i.emoji,
+          category: i.category,
+          quantity: i.quantity,
+          unit: i.unit,
+          measurement: i.measurement,
+          calculatedWeight: i.calculatedWeight,
+          pricePaid: i.pricePaid,
+          nutrition: i.nutrition,
+        })),
       };
       return await createMeal.mutateAsync(input);
     },
     onSuccess: (meal) => {
       addMeal(meal, goals, dailyBudget);
       invalidate();
-      toast.success(`Duplicated ${meal.food?.name || "meal"}`, "Meal Duplicated");
+      toast.success(`Duplicated ${meal.mealType || "meal"}`, "Meal Duplicated");
     },
     onError: (err: any) => {
       toast.error(err?.message || "Failed to duplicate meal.", "Error");
@@ -378,5 +399,5 @@ export function useMealMutations() {
     },
   });
 
-  return { createMeal, editMeal, duplicateMeal, deleteMeal };
+  return { createMeal, editMeal, updateMeal: editMeal, duplicateMeal, deleteMeal };
 }

@@ -1,12 +1,22 @@
 /**
  * lib/validations/meal.ts
  *
- * Zod schemas for meal log create and update.
+ * Zod schemas for Multi-Item Meal create and update.
  */
 
 import { z } from "zod";
 
-const mealTypes = ["Breakfast", "Lunch", "Dinner", "Snack"] as const;
+const mealTypes = [
+  "Breakfast",
+  "Morning Snack",
+  "Lunch",
+  "Pre Workout",
+  "Post Workout",
+  "Evening Snack",
+  "Dinner",
+  "Late Night",
+  "Snack",
+] as const;
 
 // ISO date "YYYY-MM-DD"
 const dateSchema = z
@@ -20,45 +30,51 @@ const timeSchema = z
   .regex(/^\d{2}:\d{2}$/, "Time must be in HH:MM format")
   .optional();
 
-// ─── Create (form fields only — foodId is injected by the modal, not the form) ─
+// Nutrition schema for meal items
+const nutritionSchema = z.object({
+  calories: z.number().min(0),
+  protein: z.number().min(0),
+  carbs: z.number().min(0),
+  fat: z.number().min(0),
+  fiber: z.number().min(0),
+});
 
-export const createMealFormSchema = z.object({
-  weight: z.coerce
-    .number({ required_error: "Weight is required" })
-    .positive("Weight must be greater than 0")
-    .max(5000, "Weight seems too high"),
-  pricePaid: z.coerce
-    .number({ required_error: "Price is required" })
-    .min(0, "Price cannot be negative")
-    .max(100_000, "Price seems too high"),
-  mealType: z.enum(mealTypes, {
-    required_error: "Meal type is required",
-    invalid_type_error: "Invalid meal type",
-  }),
+// Meal Item schema
+export const mealItemSchema = z.object({
+  foodId: z.string().min(1, "Food ID is required"),
+  foodName: z.string().min(1, "Food name is required"),
+  emoji: z.string().optional(),
+  category: z.string().optional(),
+  quantity: z.number().positive("Quantity must be greater than 0"),
+  unit: z.string().optional(),
+  measurement: z.record(z.unknown()).optional(),
+  calculatedWeight: z.number().positive("Weight must be greater than 0"),
+  pricePaid: z.number().min(0, "Price cannot be negative"),
+  nutrition: nutritionSchema,
+});
+
+// ─── Create Meal Schema ───────────────────────────────────────────────────────
+
+export const createMealSchema = z.object({
+  mealType: z.string().min(1, "Meal type is required"),
+  mealName: z.string().optional(),
   date: dateSchema,
   time: timeSchema,
   notes: z.string().max(500, "Notes must be at most 500 characters").optional(),
+  items: z.array(mealItemSchema).min(1, "Meal must contain at least 1 food item"),
 });
 
-export type CreateMealFormSchema = z.infer<typeof createMealFormSchema>;
+export type CreateMealSchema = z.infer<typeof createMealSchema>;
 
-// ─── Create (full API schema — includes foodId for server validation) ─────────
-
-export const createMealSchema = createMealFormSchema.extend({
-  foodId: z
-    .string({ required_error: "Food is required" })
-    .min(1, "Food is required"),
-});
-
-// ─── Update ───────────────────────────────────────────────────────────────────
+// ─── Update Meal Schema ───────────────────────────────────────────────────────
 
 export const updateMealSchema = z.object({
-  weight: z.coerce.number().positive().max(5000).optional(),
-  pricePaid: z.coerce.number().min(0).max(100_000).optional(),
-  mealType: z.enum(mealTypes).optional(),
+  mealType: z.string().optional(),
+  mealName: z.string().optional(),
   date: dateSchema,
   time: timeSchema,
   notes: z.string().max(500).optional(),
+  items: z.array(mealItemSchema).min(1, "Meal must contain at least 1 food item").optional(),
 });
 
 export type UpdateMealSchema = z.infer<typeof updateMealSchema>;

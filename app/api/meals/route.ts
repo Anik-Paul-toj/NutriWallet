@@ -1,11 +1,6 @@
 /**
  * GET  /api/meals  — list meals for the authenticated user
- * POST /api/meals  — log a new meal
- *
- * Query params for GET:
- *   date    — "YYYY-MM-DD"  (defaults to today)
- *   limit   — max results   (default 50)
- *   page    — page number   (default 1)
+ * POST /api/meals  — log a multi-item meal
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -13,11 +8,10 @@ import { getSession } from "@/lib/auth/session";
 import { dbConnect } from "@/lib/db/dbConnect";
 import { Meal } from "@/models/Meal";
 import { Food } from "@/models/Food";
-import { User } from "@/models/User";
 import { createMealSchema, formatZodErrors } from "@/lib/validations/meal";
 import { calculateNutrition, todayDate, currentTime } from "@/lib/nutrition";
 import { serializeMeal } from "@/lib/meal-utils";
-import type { MealsResponse, MealResponse } from "@/types/meal";
+import type { MealsResponse, MealResponse, MealItem, MealType } from "@/types/meal";
 
 // ─── GET ──────────────────────────────────────────────────────────────────────
 
@@ -68,9 +62,35 @@ export async function POST(req: NextRequest): Promise<NextResponse<MealResponse>
       return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
     }
 
-    let body: unknown;
+    let body: any;
     try { body = await req.json(); } catch {
       return NextResponse.json({ success: false, message: "Invalid JSON body" }, { status: 400 });
+    }
+
+    await dbConnect();
+
+    // Legacy payload fallback conversion: if body has foodId & weight instead of items
+    if (body.foodId && !body.items) {
+      const food = await Food.findById(body.foodId).lean();
+      if (!food) {
+        return NextResponse.json({ success: false, message: "Food not found" }, { status: 404 });
+      }
+      const nutrition = calculateNutrition(
+        food.nutritionPer100g as any,
+        body.weight,
+      );
+      body.items = [{
+        foodId: food._id.toString(),
+        foodName: food.name,
+        emoji: food.emoji || "🍽️",
+        category: food.category,
+        quantity: 1,
+        unit: food.unit || "g",
+        measurement: food.measurement,
+        calculatedWeight: body.weight,
+        pricePaid: body.pricePaid || 0,
+        nutrition,
+      }];
     }
 
     const parsed = createMealSchema.safeParse(body);
@@ -81,46 +101,35 @@ export async function POST(req: NextRequest): Promise<NextResponse<MealResponse>
       );
     }
 
-    await dbConnect();
+    // Calculate aggregated totals across all items
+    const items: MealItem[] = parsed.data.items as MealItem[];
+    const totalCalories = items.reduce((sum, item) => sum + (item.nutrition.calories || 0), 0);
+    const totalProtein  = items.reduce((sum, item) => sum + (item.nutrition.protein || 0), 0);
+    const totalCarbs    = items.reduce((sum, item) => sum + (item.nutrition.carbs || 0), 0);
+    const totalFat      = items.reduce((sum, item) => sum + (item.nutrition.fat || 0), 0);
+    const totalFiber    = items.reduce((sum, item) => sum + (item.nutrition.fiber || 0), 0);
+    const totalCost     = items.reduce((sum, item) => sum + (item.pricePaid || 0), 0);
 
-    // Verify the food exists and fetch its nutrition data
-    const food = await Food.findById(parsed.data.foodId).lean();
-    if (!food) {
-      return NextResponse.json(
-        { success: false, message: "Food not found", errors: { foodId: ["Selected food does not exist"] } },
-        { status: 404 },
-      );
-    }
-
-    // Verify the user exists
-    const user = await User.findById(session.userId).lean();
-    if (!user) {
-      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
-
-    // Calculate nutrition server-side — client never provides these
-    const calculated = calculateNutrition(
-      food.nutritionPer100g as { calories: number; protein: number; carbs: number; fat: number; fiber: number },
-      parsed.data.weight,
-    );
-
-    const meal = await Meal.create({
-      userId:    session.userId,
-      foodId:    parsed.data.foodId,
-      weight:    parsed.data.weight,
-      pricePaid: parsed.data.pricePaid,
-      mealType:  parsed.data.mealType,
-      date:      parsed.data.date  ?? todayDate(),
-      time:      parsed.data.time  ?? currentTime(),
-      notes:     parsed.data.notes,
-      calculated,
+    const mealDoc: any = await Meal.create({
+      userId:        session.userId,
+      mealType:      parsed.data.mealType as MealType,
+      mealName:      parsed.data.mealName,
+      date:          parsed.data.date ?? todayDate(),
+      time:          parsed.data.time ?? currentTime(),
+      notes:         parsed.data.notes,
+      items:         parsed.data.items,
+      totalCalories: Math.round(totalCalories * 10) / 10,
+      totalProtein:  Math.round(totalProtein * 10) / 10,
+      totalCarbs:    Math.round(totalCarbs * 10) / 10,
+      totalFat:      Math.round(totalFat * 10) / 10,
+      totalFiber:    Math.round(totalFiber * 10) / 10,
+      totalCost:     Math.round(totalCost * 100) / 100,
     });
 
-    // Populate food for the response
-    await meal.populate("foodId");
+    const serialized = serializeMeal(mealDoc.toObject());
 
     return NextResponse.json(
-      { success: true, message: "Meal logged", meal: serializeMeal(meal.toObject()) },
+      { success: true, message: "Meal logged", meal: serialized },
       { status: 201 },
     );
   } catch (err) {

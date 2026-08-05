@@ -8,11 +8,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
 import { dbConnect } from "@/lib/db/dbConnect";
 import { Meal } from "@/models/Meal";
-import { Food } from "@/models/Food";
 import { updateMealSchema, formatZodErrors } from "@/lib/validations/meal";
-import { calculateNutrition } from "@/lib/nutrition";
 import { serializeMeal } from "@/lib/meal-utils";
-import type { MealResponse } from "@/types/meal";
+import type { MealResponse, MealItem } from "@/types/meal";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -79,23 +77,22 @@ export async function PATCH(
     }
 
     const updates: Record<string, unknown> = {};
-    if (parsed.data.mealType !== undefined) updates["mealType"]  = parsed.data.mealType;
-    if (parsed.data.pricePaid !== undefined) updates["pricePaid"] = parsed.data.pricePaid;
-    if (parsed.data.date      !== undefined) updates["date"]      = parsed.data.date;
-    if (parsed.data.time      !== undefined) updates["time"]      = parsed.data.time;
-    if (parsed.data.notes     !== undefined) updates["notes"]     = parsed.data.notes;
+    if (parsed.data.mealType !== undefined) updates["mealType"] = parsed.data.mealType;
+    if (parsed.data.mealName !== undefined) updates["mealName"] = parsed.data.mealName;
+    if (parsed.data.date     !== undefined) updates["date"]     = parsed.data.date;
+    if (parsed.data.time     !== undefined) updates["time"]     = parsed.data.time;
+    if (parsed.data.notes    !== undefined) updates["notes"]    = parsed.data.notes;
 
-    // If weight changed, recalculate nutrition server-side
-    if (parsed.data.weight !== undefined && parsed.data.weight !== existing.weight) {
-      updates["weight"] = parsed.data.weight;
-      const food = await Food.findById(existing.foodId).lean();
-      if (!food) {
-        return NextResponse.json({ success: false, message: "Food not found" }, { status: 404 });
-      }
-      updates["calculated"] = calculateNutrition(
-        food.nutritionPer100g as { calories: number; protein: number; carbs: number; fat: number; fiber: number },
-        parsed.data.weight,
-      );
+    if (parsed.data.items && parsed.data.items.length > 0) {
+      const items: MealItem[] = parsed.data.items as MealItem[];
+      updates["items"] = items;
+
+      updates["totalCalories"] = Math.round(items.reduce((sum, item) => sum + (item.nutrition.calories || 0), 0) * 10) / 10;
+      updates["totalProtein"]  = Math.round(items.reduce((sum, item) => sum + (item.nutrition.protein || 0), 0) * 10) / 10;
+      updates["totalCarbs"]    = Math.round(items.reduce((sum, item) => sum + (item.nutrition.carbs || 0), 0) * 10) / 10;
+      updates["totalFat"]      = Math.round(items.reduce((sum, item) => sum + (item.nutrition.fat || 0), 0) * 10) / 10;
+      updates["totalFiber"]    = Math.round(items.reduce((sum, item) => sum + (item.nutrition.fiber || 0), 0) * 10) / 10;
+      updates["totalCost"]     = Math.round(items.reduce((sum, item) => sum + (item.pricePaid || 0), 0) * 100) / 100;
     }
 
     const updated = await Meal.findByIdAndUpdate(id, { $set: updates }, { new: true })

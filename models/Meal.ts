@@ -1,39 +1,79 @@
 /**
  * models/Meal.ts
  *
- * Mongoose Meal schema.
- * Nutrition is calculated server-side on every save using the referenced
- * Food's nutritionPer100g values — the client never sends nutrition fields.
+ * Mongoose Multi-Item Meal schema with safe legacy backward compatibility.
  */
 
 import mongoose, { type Document, type Model, Schema } from "mongoose";
 import type { MealType, CalculatedNutrition } from "@/types/meal";
 
-// ─── Document interface ───────────────────────────────────────────────────────
+export interface IMealItem {
+  foodId: mongoose.Types.ObjectId | string;
+  foodName: string;
+  emoji?: string;
+  category?: string;
+  quantity: number;
+  unit?: string;
+  measurement?: {
+    type?: string;
+    averageWeight?: number;
+    displayUnit?: string;
+  };
+  calculatedWeight: number; // grams
+  pricePaid: number;        // INR
+  nutrition: CalculatedNutrition;
+}
 
 export interface IMeal extends Document {
   userId: mongoose.Types.ObjectId;
-  foodId: mongoose.Types.ObjectId;
-  weight: number;       // grams
-  pricePaid: number;    // INR
   mealType: MealType;
-  date: string;         // "YYYY-MM-DD" — stored as string for fast daily queries
+  mealName?: string;
+  date: string;         // "YYYY-MM-DD"
   time: string;         // "HH:MM"
-  calculated: CalculatedNutrition;
   notes?: string;
+  items: IMealItem[];
+  totalCalories: number;
+  totalProtein: number;
+  totalCarbs: number;
+  totalFat: number;
+  totalFiber: number;
+  totalCost: number;
+
+  // Legacy single-food fields for backward compatibility
+  foodId?: mongoose.Types.ObjectId;
+  weight?: number;
+  pricePaid?: number;
+  calculated?: CalculatedNutrition;
+
   createdAt: Date;
   updatedAt: Date;
 }
 
-// ─── Sub-schema ───────────────────────────────────────────────────────────────
+// ─── Sub-schemas ──────────────────────────────────────────────────────────────
 
-const calculatedSchema = new Schema<CalculatedNutrition>(
+const nutritionSchema = new Schema<CalculatedNutrition>(
   {
     calories: { type: Number, required: true, min: 0 },
     protein:  { type: Number, required: true, min: 0 },
     carbs:    { type: Number, required: true, min: 0 },
     fat:      { type: Number, required: true, min: 0 },
     fiber:    { type: Number, required: true, min: 0 },
+  },
+  { _id: false },
+);
+
+const mealItemSchema = new Schema<IMealItem>(
+  {
+    foodId: { type: Schema.Types.Mixed, required: true },
+    foodName: { type: String, required: true, trim: true },
+    emoji: { type: String },
+    category: { type: String },
+    quantity: { type: Number, required: true, min: 0.1 },
+    unit: { type: String },
+    measurement: { type: Schema.Types.Mixed },
+    calculatedWeight: { type: Number, required: true, min: 0.1 },
+    pricePaid: { type: Number, required: true, min: 0 },
+    nutrition: { type: nutritionSchema, required: true },
   },
   { _id: false },
 );
@@ -47,27 +87,24 @@ const mealSchema = new Schema<IMeal>(
       ref: "User",
       required: [true, "User is required"],
     },
-    foodId: {
-      type: Schema.Types.ObjectId,
-      ref: "Food",
-      required: [true, "Food is required"],
-    },
-    weight: {
-      type: Number,
-      required: [true, "Weight is required"],
-      min: [0.1, "Weight must be greater than 0"],
-      max: [5000, "Weight seems too high"],
-    },
-    pricePaid: {
-      type: Number,
-      required: [true, "Price is required"],
-      min: [0, "Price cannot be negative"],
-      max: [100_000, "Price seems too high"],
-    },
     mealType: {
       type: String,
       required: [true, "Meal type is required"],
-      enum: ["Breakfast", "Lunch", "Dinner", "Snack"],
+      enum: [
+        "Breakfast",
+        "Morning Snack",
+        "Lunch",
+        "Pre Workout",
+        "Post Workout",
+        "Evening Snack",
+        "Dinner",
+        "Late Night",
+        "Snack",
+      ],
+    },
+    mealName: {
+      type: String,
+      trim: true,
     },
     date: {
       type: String,
@@ -79,15 +116,27 @@ const mealSchema = new Schema<IMeal>(
       required: [true, "Time is required"],
       match: [/^\d{2}:\d{2}$/, "Time must be HH:MM"],
     },
-    calculated: {
-      type: calculatedSchema,
-      required: [true, "Calculated nutrition is required"],
+    items: {
+      type: [mealItemSchema],
+      default: [],
     },
+    totalCalories: { type: Number, default: 0 },
+    totalProtein:  { type: Number, default: 0 },
+    totalCarbs:    { type: Number, default: 0 },
+    totalFat:      { type: Number, default: 0 },
+    totalFiber:    { type: Number, default: 0 },
+    totalCost:     { type: Number, default: 0 },
     notes: {
       type: String,
       maxlength: [500, "Notes must be at most 500 characters"],
       trim: true,
     },
+
+    // Legacy fields
+    foodId:    { type: Schema.Types.ObjectId, ref: "Food" },
+    weight:    { type: Number },
+    pricePaid: { type: Number },
+    calculated: { type: nutritionSchema },
   },
   {
     timestamps: true,
@@ -97,7 +146,6 @@ const mealSchema = new Schema<IMeal>(
         delete ret["_id"];
         delete ret["__v"];
         ret["userId"] = (ret["userId"] as { toString(): string }).toString();
-        ret["foodId"] = (ret["foodId"] as { toString(): string }).toString();
         return ret;
       },
     },
@@ -106,15 +154,10 @@ const mealSchema = new Schema<IMeal>(
 
 // ─── Indexes ──────────────────────────────────────────────────────────────────
 
-// Primary query pattern: all meals for a user on a specific date
 mealSchema.index({ userId: 1, date: 1 });
-// For listing a user's full history (newest first)
 mealSchema.index({ userId: 1, createdAt: -1 });
-// For per-food analytics later
-mealSchema.index({ foodId: 1 });
 
-// ─── Model (singleton guard) ──────────────────────────────────────────────────
-
+// Singleton guard for hot-reload
 if (process.env.NODE_ENV === "development") {
   delete mongoose.models["Meal"];
 }

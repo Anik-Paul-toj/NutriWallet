@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, Trash2, Copy } from "lucide-react";
+import { ArrowRight, Trash2, Copy, Edit3 } from "lucide-react";
+import { useState } from "react";
 import { MetricCard } from "@/components/metric-card";
 import { ProgressRing } from "@/components/progress-ring";
 import { BudgetCard } from "@/components/budget-card";
@@ -27,37 +28,62 @@ function fmt(n: number, decimals = 0): string {
 
 // ─── Today's Meal Row ─────────────────────────────────────────────────────────
 
-function MealRow({ meal }: { meal: MealLog }) {
+function MealRow({ meal, onEdit }: { meal: MealLog; onEdit: (m: MealLog) => void }) {
   const { deleteMeal, duplicateMeal } = useMealMutations();
-  const c = meal.calculated;
+  const c = meal.calculated || { calories: meal.totalCalories, protein: meal.totalProtein };
+
+  const firstItemEmoji = meal.items?.[0]?.emoji || meal.food?.emoji || "🍽️";
+  const itemNames = meal.items?.length
+    ? meal.items.map((i) => i.foodName).join(", ")
+    : meal.food?.name || "Logged Meal";
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/5 p-3">
-      <span className="text-2xl">{meal.food?.emoji ?? "🍽️"}</span>
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium text-white">{meal.food?.name}</span>
-          <span className="shrink-0 rounded-full border border-white/10 px-2 py-0.5 text-[10px] text-white/50">
-            {meal.mealType}
-          </span>
-        </div>
-        <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/45">
-          <span>{meal.weight}g</span>
-          <span>{fmt(c.calories)} kcal</span>
-          <span>{fmt(c.protein, 1)}g protein</span>
-          <span>₹{meal.pricePaid}</span>
-          <span>{meal.time}</span>
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/5 p-3.5 backdrop-blur-md">
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="text-2xl shrink-0">{firstItemEmoji}</span>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="truncate text-sm font-semibold text-white">
+              {meal.mealName || meal.mealType}
+            </span>
+            <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-medium text-cyan-300">
+              {meal.items?.length || 1} item{meal.items?.length !== 1 ? "s" : ""}
+            </span>
+          </div>
+          <div className="truncate text-xs text-white/50 mt-0.5">
+            {itemNames}
+          </div>
+          <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-white/45 font-mono">
+            <span>{Math.round(meal.totalCalories || c.calories)} kcal</span>
+            <span>·</span>
+            <span>{(meal.totalProtein || c.protein).toFixed(1)}g protein</span>
+            <span>·</span>
+            <span>₹{meal.totalCost || meal.pricePaid}</span>
+            <span>·</span>
+            <span>{meal.time}</span>
+          </div>
         </div>
       </div>
+
       <div className="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onEdit(meal)}
+          className="rounded-full p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white"
+          aria-label="Edit meal"
+          title="Edit meal"
+        >
+          <Edit3 size={14} />
+        </button>
         <button
           type="button"
           onClick={() => duplicateMeal.mutate(meal)}
           disabled={duplicateMeal.isPending}
-          className="rounded-full p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white/80"
+          className="rounded-full p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white"
           aria-label="Duplicate meal"
+          title="Duplicate meal"
         >
-          <Copy size={13} />
+          <Copy size={14} />
         </button>
         <button
           type="button"
@@ -65,8 +91,9 @@ function MealRow({ meal }: { meal: MealLog }) {
           disabled={deleteMeal.isPending}
           className="rounded-full p-1.5 text-white/40 transition hover:bg-rose-500/20 hover:text-rose-400"
           aria-label="Delete meal"
+          title="Delete meal"
         >
-          <Trash2 size={13} />
+          <Trash2 size={14} />
         </button>
       </div>
     </div>
@@ -81,6 +108,8 @@ export function DashboardView() {
   const meals       = useMealStore(selectTodayMeals);
   const addMealOpen = useMealStore(selectAddMealOpen);
   const setAddMealOpen = useMealStore((s) => s.setAddMealOpen);
+
+  const [editMeal, setEditMeal] = useState<MealLog | null>(null);
 
   // Load today's summary on mount — hydrates Zustand automatically
   useDailySummary(todayDate());
@@ -138,15 +167,15 @@ export function DashboardView() {
       {/* Page header */}
       <div>
         <div className="text-xs uppercase tracking-[0.3em] text-white/55">Dashboard</div>
-        <h1 className="mt-2 font-display text-3xl font-semibold text-white">
-          Good day, {user.name.split(" ")[0]}.
+        <h1 className="mt-2 font-display text-4xl font-semibold text-white">
+          Good Day, {user.name} 👋
         </h1>
-        <p className="mt-1 text-sm text-white/55">
-          Track meals, hit your targets, and stay within budget.
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/60">
+          Track multi-item meals, hit your nutrition targets, and stay within your monthly budget.
         </p>
       </div>
 
-      {/* Metric cards */}
+      {/* Metrics grid */}
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {metrics.map((m) => (
           <MetricCard key={m.label} label={m.label} value={m.value} delta={m.delta} tone={m.tone} />
@@ -196,21 +225,21 @@ export function DashboardView() {
             </h2>
           </div>
           <Button variant="secondary" size="sm" onClick={() => setAddMealOpen(true)}>
-            + Add meal
+            + Build meal
           </Button>
         </div>
         {meals.length > 0 ? (
           <div className="space-y-2">
             {meals.map((meal) => (
-              <MealRow key={meal.id} meal={meal} />
+              <MealRow key={meal.id} meal={meal} onEdit={(m) => setEditMeal(m)} />
             ))}
           </div>
         ) : (
           <div className="rounded-[24px] border border-white/8 bg-white/5 py-10 text-center">
             <div className="text-3xl">🍽️</div>
-            <p className="mt-3 text-sm text-white/50">Log your first meal to see nutrition progress</p>
+            <p className="mt-3 text-sm text-white/50 font-medium">Build your first multi-item meal to track nutrition & budget</p>
             <Button className="mt-4" size="sm" onClick={() => setAddMealOpen(true)}>
-              Log a meal
+              Build a meal
             </Button>
           </div>
         )}
@@ -218,7 +247,7 @@ export function DashboardView() {
 
       {/* FAB */}
       <FloatingActionButton
-        label="Add meal"
+        label="Build meal"
         className="fixed bottom-32 right-5 lg:bottom-8"
         onClick={() => setAddMealOpen(true)}
       />
@@ -227,10 +256,24 @@ export function DashboardView() {
       <Modal
         open={addMealOpen}
         onClose={() => setAddMealOpen(false)}
-        title="Log a Meal"
+        title="Build a Meal"
       >
         <AddMealModal onClose={() => setAddMealOpen(false)} />
       </Modal>
+
+      {/* Edit Meal modal */}
+      {editMeal && (
+        <Modal
+          open={Boolean(editMeal)}
+          onClose={() => setEditMeal(null)}
+          title="Edit Meal"
+        >
+          <AddMealModal
+            initialMeal={editMeal}
+            onClose={() => setEditMeal(null)}
+          />
+        </Modal>
+      )}
     </div>
   );
 }

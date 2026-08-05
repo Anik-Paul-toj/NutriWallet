@@ -12,6 +12,7 @@ import { dbConnect } from "@/lib/db/dbConnect";
 import { Meal } from "@/models/Meal";
 import { User } from "@/models/User";
 import { buildDailySummary } from "@/lib/nutrition";
+import { serializeMeal } from "@/lib/meal-utils";
 import type { MealLog } from "@/types/meal";
 import type { DailyGoals } from "@/types/auth";
 
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     const goals: DailyGoals = userDoc.dailyGoals ?? {
-      calories: 2000, protein: 150, carbs: 250, fat: 65, fiber: 25, water: 2500,
+      calories: 2400, protein: 130, carbs: 250, fat: 65, fiber: 25, water: 2500,
     };
     const dailyBudget = userDoc.dailyBudget ?? 200;
 
@@ -72,45 +73,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       .sort({ date: 1, time: 1 })
       .lean();
 
-    const formattedMeals: MealLog[] = meals.map((m: any) => ({
-      id: m._id.toString(),
-      userId: m.userId.toString(),
-      food: m.foodId
-        ? {
-            id: m.foodId._id.toString(),
-            name: m.foodId.name,
-            brand: m.foodId.brand ?? "",
-            category: m.foodId.category ?? "Snacks",
-            unit: m.foodId.unit ?? "g",
-            nutritionPer100g: m.foodId.nutritionPer100g,
-            defaultServing: m.foodId.defaultServing ?? 100,
-            isCustom: m.foodId.isCustom ?? false,
-            createdAt: m.foodId.createdAt?.toISOString?.() ?? new Date().toISOString(),
-            updatedAt: m.foodId.updatedAt?.toISOString?.() ?? new Date().toISOString(),
-          }
-        : {
-            id: "unknown",
-            name: "Logged Item",
-            brand: "",
-            category: "Snacks",
-            unit: "g",
-            nutritionPer100g: { calories: 150, protein: 10, carbs: 20, fat: 5, fiber: 2 },
-            defaultServing: 100,
-            isCustom: false,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          },
-      foodId: m.foodId?._id?.toString() ?? "unknown",
-      weight: m.weight,
-      pricePaid: m.pricePaid,
-      mealType: m.mealType,
-      date: m.date,
-      time: m.time,
-      calculated: m.calculated,
-      notes: m.notes,
-      createdAt: m.createdAt?.toISOString?.() ?? new Date().toISOString(),
-      updatedAt: m.updatedAt?.toISOString?.() ?? new Date().toISOString(),
-    }));
+    const formattedMeals: MealLog[] = meals.map(serializeMeal);
 
     // Group meals by date
     const mealsByDate = new Map<string, MealLog[]>();

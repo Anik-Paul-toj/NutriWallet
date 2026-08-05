@@ -1,18 +1,36 @@
 /**
  * types/meal.ts
  *
- * Types for the Meal Logging System.
+ * Multi-Item Meal system types for NutriWallet.
  */
 
-import type { Food } from "@/types/food";
+import type { Food, FoodMeasurement } from "@/types/food";
 
-// ─── Enums ────────────────────────────────────────────────────────────────────
+// ─── Meal Types ───────────────────────────────────────────────────────────────
 
-export type MealType = "Breakfast" | "Lunch" | "Dinner" | "Snack";
+export type MealType =
+  | "Breakfast"
+  | "Morning Snack"
+  | "Lunch"
+  | "Pre Workout"
+  | "Post Workout"
+  | "Evening Snack"
+  | "Dinner"
+  | "Late Night"
+  | "Snack";
 
-export const MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner", "Snack"];
+export const MEAL_TYPES: MealType[] = [
+  "Breakfast",
+  "Morning Snack",
+  "Lunch",
+  "Pre Workout",
+  "Post Workout",
+  "Evening Snack",
+  "Dinner",
+  "Late Night",
+];
 
-// ─── Calculated nutrition (derived, stored for query performance) ─────────────
+// ─── Nutrition Interface ──────────────────────────────────────────────────────
 
 export interface CalculatedNutrition {
   calories: number;
@@ -22,25 +40,52 @@ export interface CalculatedNutrition {
   fiber: number;
 }
 
-// ─── Meal Log (single logged meal entry) ─────────────────────────────────────
+// ─── Meal Item Interface ──────────────────────────────────────────────────────
+
+export interface MealItem {
+  id?: string;
+  foodId: string;
+  foodName: string;
+  emoji?: string;
+  category?: string;
+  quantity: number;
+  unit?: string;
+  measurement?: Partial<FoodMeasurement>;
+  calculatedWeight: number; // total grams
+  pricePaid: number;        // INR cost
+  nutrition: CalculatedNutrition;
+}
+
+// ─── Meal Log Interface ───────────────────────────────────────────────────────
 
 export interface MealLog {
   id: string;
   userId: string;
-  food: Food;          // populated Food document
-  foodId: string;      // raw reference id
-  weight: number;      // grams
-  pricePaid: number;   // INR
   mealType: MealType;
-  date: string;        // ISO date string "YYYY-MM-DD"
+  mealName?: string;
+  date: string;        // "YYYY-MM-DD"
   time: string;        // "HH:MM"
-  calculated: CalculatedNutrition;
   notes?: string;
+  items: MealItem[];
+  totalCalories: number;
+  totalProtein: number;
+  totalCarbs: number;
+  totalFat: number;
+  totalFiber: number;
+  totalCost: number;
+
+  // Backward compatibility fields for legacy views
+  food?: Partial<Food>;
+  foodId?: string;
+  weight: number;
+  pricePaid: number;
+  calculated: CalculatedNutrition;
+
   createdAt: string;
   updatedAt: string;
 }
 
-// ─── Daily Summary ────────────────────────────────────────────────────────────
+// ─── Daily Summary Interface ──────────────────────────────────────────────────
 
 export interface DailySummary {
   date: string;
@@ -51,14 +96,12 @@ export interface DailySummary {
   totalFat: number;
   totalFiber: number;
   totalCost: number;
-  // vs user goals
   remainingCalories: number;
   remainingProtein: number;
   remainingCarbs: number;
   remainingFat: number;
   remainingFiber: number;
   remainingBudget: number;
-  // progress percentages (0–100)
   caloriesProgress: number;
   proteinProgress: number;
   carbsProgress: number;
@@ -70,22 +113,32 @@ export interface DailySummary {
 // ─── API Input Types ──────────────────────────────────────────────────────────
 
 export interface CreateMealInput {
-  foodId: string;
-  weight: number;
-  pricePaid: number;
   mealType: MealType;
-  date?: string;   // defaults to today
-  time?: string;   // defaults to now
-  notes?: string;
-}
-
-export interface UpdateMealInput {
-  weight?: number;
-  pricePaid?: number;
-  mealType?: MealType;
+  mealName?: string;
   date?: string;
   time?: string;
   notes?: string;
+  items: Array<{
+    foodId: string;
+    foodName: string;
+    emoji?: string;
+    category?: string;
+    quantity: number;
+    unit?: string;
+    measurement?: Partial<FoodMeasurement>;
+    calculatedWeight: number;
+    pricePaid: number;
+    nutrition: CalculatedNutrition;
+  }>;
+}
+
+export interface UpdateMealInput {
+  mealType?: MealType;
+  mealName?: string;
+  date?: string;
+  time?: string;
+  notes?: string;
+  items?: CreateMealInput["items"];
 }
 
 // ─── API Response Types ───────────────────────────────────────────────────────
